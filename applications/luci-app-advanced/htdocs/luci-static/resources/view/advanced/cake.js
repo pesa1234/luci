@@ -74,7 +74,7 @@ return view.extend({
 		};
 
 		o = s.option(form.ListValue, 'cake_ifb_tx_queues_mode', _('IFB ingress TX queues'),
-			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
+			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). Software flow offloading doesn\'t change this: with ingress shaping, downloads go through the IFB and never reach the flowtable. `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
 		o.value('1', _('1'));
 		o.value('half', _('Half of cores (Default)'));
 		o.value('all', _('All cores'));
