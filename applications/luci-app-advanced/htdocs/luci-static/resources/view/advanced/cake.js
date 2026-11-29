@@ -55,14 +55,14 @@ return view.extend({
 
 		var m = new form.Map('advanced');
 		var s = m.section(form.TypedSection, 'defaults', _('CAKE Settings'),
-			_('Configure global CAKE-related defaults. sync_time controls how often cake_mq refreshes its shared queue state, while the IFB queue policy controls how many TX queues sqm-scripts creates for ingress shaping when SQM uses multiqueue. For most setups, start with sync_time = 200000 ns and IFB queues = Half of cores.'));
+			_('Configure global CAKE-related defaults. sync_time sets how often cake_mq works out each sub-cake\'s share of the rate, while the IFB queue policy sets how many TX queues sqm-scripts creates for ingress shaping when SQM uses multiqueue. For most setups, keep sync_time = 200000 ns and IFB queues = Half of cores.'));
 		var o;
 
 		s.anonymous = true;
 		s.addremove = false;
 
 		o = s.option(form.Value, 'cake_sync_time_ns', _('sync_time (ns)'),
-			_('Runtime value for /sys/kernel/debug/cake_mq/sync_time_ns. Lower values react faster to queue changes but cost more CPU time. 200000 ns is the recommended starting point with the optimized cake_mq patches; higher values such as 600000 or 800000 are mainly fallback or diagnostic settings. Use 0 only for short tests.'));
+			_('Runtime value for /sys/kernel/debug/cake_mq/sync_time_ns: how often one sub-cake works out every sub-cake\'s share, from what each one used and wanted over the last 4 ms. 200000 ns is the default; up to about 1000000 ns works, reacting more slowly, while much higher values let the shares lag behind the traffic. 0 works the shares out for every packet and costs CPU: use it only for short tests.'));
 		o.datatype = 'uinteger';
 		o.placeholder = defaultSyncTime;
 		o.rmempty = false;
@@ -74,7 +74,7 @@ return view.extend({
 		};
 
 		o = s.option(form.ListValue, 'cake_ifb_tx_queues_mode', _('IFB ingress TX queues'),
-			_('Select how many TX queues sqm-scripts should create on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and effectively keeps download shaping on plain cake. `Half of cores` is the recommended balance between throughput and CPU cost. `All cores` creates one IFB TX queue per CPU core and is best reserved for testing, because some targets lose download speed when too many IFB queues are active. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
+			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
 		o.value('1', _('1'));
 		o.value('half', _('Half of cores (Default)'));
 		o.value('all', _('All cores'));
