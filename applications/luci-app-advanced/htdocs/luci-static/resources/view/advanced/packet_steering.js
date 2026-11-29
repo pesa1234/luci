@@ -17,7 +17,7 @@ return view.extend({
 		let pktSteering = uci.get('network', 'globals', 'packet_steering') || '1';
 
 		let s = m.section(form.TypedSection, 'advanced_packet_steering', _('Packet Steering'),
-			_('Configures Receive Packet Steering (RPS) by assigning network interfaces to specific CPU cores. This can distribute incoming traffic more evenly across the system and improve overall responsiveness.'));
+			_('Configures Receive Packet Steering (RPS) by assigning network interfaces to specific CPU cores. This can distribute incoming traffic more evenly across the system and improve overall responsiveness. It stays in place across network restarts, and interfaces created later, such as a VPN tunnel (WireGuard, OpenVPN) at each start or the Wi-Fi interfaces after a Wi-Fi reload, get the same setting.'));
 
 		s.anonymous = true;
 		s.addremove = false;
@@ -25,7 +25,7 @@ return view.extend({
 		let o = s.option(form.ListValue, "advanced_packet_steering_enable", _("Enable Packet Steering"));
 		o.value('0', _("Off"));
 		o.value('1', _("On - Standard (Wi-Fi only)"));
-		o.value('2', _("On - Advanced (WAN, bridge and Wi-Fi)"));
+		o.value('2', _("On - Advanced (WAN, VPN, bridge and Wi-Fi)"));
 		o.default = '0';
 		o.rmempty = false;
 		
