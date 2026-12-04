@@ -194,6 +194,16 @@ function render_modal_status(node, ifc) {
 	return node;
 }
 
+/* dynamic interfaces are not in any zone of /etc/config/firewall,
+ * use the zone from ubus data if provided */
+function get_zone_by_network(ifc) {
+	return firewall.getZoneByNetwork(ifc.getName()).then(function(zone) {
+		const name = zone ? null : ifc.getZoneName();
+
+		return name ? firewall.getZone(name) : zone;
+	});
+}
+
 function render_ifacebox_status(node, ifc) {
 	const dev = iface_device(ifc);
 	/* list the configured device of PPPoE like a bridge port, e.g. for the DSL sync */
@@ -217,7 +227,7 @@ function render_ifacebox_status(node, ifc) {
 
 	dom.content(node, c);
 
-	return firewall.getZoneByNetwork(ifc.getName()).then(L.bind(function(zone) {
+	return get_zone_by_network(ifc).then(L.bind(function(zone) {
 		this.style.backgroundColor = zone ? zone.getColor() : '#EEEEEE';
 		this.title = zone ? _('Part of zone %q').format(zone.getName()) : _('No zone assigned');
 	}, node.previousElementSibling));
@@ -775,8 +785,6 @@ return view.extend({
 										uci.set('dhcp', sid, 'interface', ifname);
 
 										if (protoval == 'static') {
-											uci.set('dhcp', sid, 'start', 100);
-											uci.set('dhcp', sid, 'limit', 150);
 											uci.set('dhcp', sid, 'leasetime', '12h');
 											uci.set('dhcp', sid, 'dhcpv4', 'server');
 										} else {
@@ -847,12 +855,12 @@ return view.extend({
 						so = ss.taboption('ipv4', form.Value, 'start', _('Start', 'DHCP IP range start address'), _('Lowest leased address as offset from the network address.'));
 						so.optional = true;
 						so.datatype = 'or(uinteger,ip4addr("nomask"))';
-						so.default = '100';
+						so.placeholder = _('automatic');
 
 						so = ss.taboption('ipv4', form.Value, 'limit', _('Limit'), _('Maximum number of leased addresses.'));
 						so.optional = true;
 						so.datatype = 'uinteger';
-						so.default = '150';
+						so.placeholder = _('automatic');
 
 						if (L.hasSystemFeature('dnsmasq')) {
 							so = ss.taboption('ipv4', form.Value, 'netmask', _('<abbr title="Internet Protocol Version 4">IPv4</abbr>-Netmask'),
@@ -872,6 +880,12 @@ return view.extend({
 						}
 					}
 
+					if (L.hasSystemFeature('odhcpd')) {
+						so = ss.taboption('general', form.Value, 'hostsdir', _('Hosts directory'),
+							_('Directory to store the hosts file (IP address to hostname mapping) of this interface in, e.g. for a separate DNS server instance. If unspecified, the global hosts directory (Network &gt; DHCP &gt; odhcpd) is used. Otherwise, a subdirectory of the global one is recommended (odhcpd only).'));
+						so.optional = true;
+						so.placeholder = uci.get_first('dhcp', 'odhcpd', 'hostsdir');
+					}
 
 					const has_other_master = uci.sections('dhcp', 'dhcp').filter(function(s) {
 						return (s.interface != ifc.getName() && s.master == '1');
@@ -1547,7 +1561,8 @@ return view.extend({
 		o.modalonly = false;
 		o.textvalue = function(section_id) {
 			const net = this.section.networks.filter(function(n) { return n.getName() == section_id })[0];
-			const zone = net ? this.section.zones.filter(function(z) { return !!z.getNetworks().filter(function(n) { return n == section_id })[0] })[0] : null;
+			const zone = net ? (this.section.zones.filter(function(z) { return !!z.getNetworks().filter(function(n) { return n == section_id })[0] })[0] ||
+				this.section.zones.filter(function(z) { return z.getName() == net.getZoneName() })[0]) : null;
 
 			if (!net)
 				return;

@@ -7,7 +7,9 @@
 				"/var/run/config/ksmbd": [ "read" ],
 				"/tmp/run/config/ksmbd": [ "read" ],
 				"/usr/sbin/ksmbd.mountd": [ "exec" ],
-				"/sbin/modinfo": [ "exec" ]
+				"/sbin/modinfo": [ "exec" ],
+				"/etc/passwd": [ "read" ],
+				"/etc/group": [ "read" ]
 			},
 			"ubus": {
 				"luci.ksmbd": [ "list" ]
