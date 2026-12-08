@@ -18,6 +18,7 @@
 		},
 		"write": {
 			"file": {
+				"/bin/mkdir": [ "exec" ],
 				"/etc/ksmbd/ksmbd.conf.template": [ "write" ],
 				"/var/run/config/ksmbd": [ "write" ],
 				"/tmp/run/config/ksmbd": [ "write" ],

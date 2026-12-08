@@ -815,8 +815,12 @@ return view.extend({
 					}),
 					E('span', [
 						` ${bss.network.getShortName()} `,
-						E('small', `(${bss.network.getIfname()})`)
-					])
+						E('small', `(${bss.network.getIfname()})`),
+						bss.security ? E('br') : null,
+						bss.security ? E('small', [
+							`${bss.security.akm} · ${bss.security.pairwise_cipher}`
+						]) : null
+					].filter(Boolean))
 				]),
 				bss.mac,
 				hint,
@@ -2746,7 +2750,7 @@ return view.extend({
 					.then(L.bind(function(hosts_radios_wifis) {
 						const tasks = [];
 
-						hosts_radios_wifis[2].forEach(hrw => tasks.push(hrw.getAssocList()) );
+						hosts_radios_wifis[2].forEach(net => tasks.push(net.getAssocListWithSecurity()));
 
 						return Promise.all(tasks).then(function(data) {
 							hosts_radios_wifis[3] = [];
