@@ -67,7 +67,8 @@
 		"depends": {
 			"fs": [
 				{ "/sys/kernel/debug/cake_mq/sync_time_ns": "file" },
-				{ "/sys/module/nf_flow_table/parameters/sqm_compat": "file" }
+				{ "/sys/module/nf_flow_table/parameters/sqm_compat": "file" },
+				{ "/sys/module/ifb/parameters/direct_xmit": "file" }
 			]
 		}
 	},

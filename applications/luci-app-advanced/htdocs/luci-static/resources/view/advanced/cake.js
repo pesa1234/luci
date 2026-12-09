@@ -19,6 +19,12 @@ var sqmCompatPath = '/sys/module/nf_flow_table/parameters/sqm_compat';
  */
 var ifbNfIngressPath = '/sys/module/ifb/parameters/nf_ingress';
 
+/* ifb's parameter that hands the shaped downloads back from the qdisc's
+ * dequeue (kernel hack 999-717), set from "ifb_direct_xmit": missing on a
+ * kernel without it, which gets no such section.
+ */
+var ifbDirectXmitPath = '/sys/module/ifb/parameters/direct_xmit';
+
 /* Apply sync_time only once the change has been committed, so that
  * advanced_setup reads the new value from uci instead of the old one.
  */
@@ -42,7 +48,8 @@ return view.extend({
 			L.resolveDefault(uci.load('sqm'), null),
 			L.resolveDefault(fs.trimmed(sqmCompatPath), null),
 			L.resolveDefault(uci.load('firewall'), null),
-			L.resolveDefault(fs.trimmed(ifbNfIngressPath), null)
+			L.resolveDefault(fs.trimmed(ifbNfIngressPath), null),
+			L.resolveDefault(fs.trimmed(ifbDirectXmitPath), null)
 		]);
 	},
 
@@ -50,6 +57,7 @@ return view.extend({
 		var runtimeValue = data[1] || defaultSyncTime;
 		var sqmCompat = data[3];
 		var ifbNfIngress = data[5];
+		var ifbDirectXmit = data[6];
 		var mqInUse = uci.sections('sqm', 'queue').some(function(s) {
 			return s.use_mq == '1';
 		});
@@ -60,7 +68,7 @@ return view.extend({
 		/* The cake_mq settings only affect queues with use_mq enabled:
 		 * without one there is nothing to configure for them.
 		 */
-		if (!mqInUse && sqmCompat == null) {
+		if (!mqInUse && sqmCompat == null && ifbDirectXmit == null) {
 			this.handleSaveApply = null;
 			this.handleSave = null;
 			this.handleReset = null;
@@ -108,6 +116,22 @@ return view.extend({
 					parts.push(_('Hardware flow offloading is on: the connections it takes skip SQM.'));
 
 				return parts.join(' ');
+			};
+		}
+
+		if (ifbDirectXmit != null) {
+			s = m.section(form.TypedSection, 'defaults', _('IFB'),
+				_('With SQM\'s ingress shaping, downloads are shaped on an IFB device, which hands them back to the router once its queue lets them go.'));
+			s.anonymous = true;
+			s.addremove = false;
+
+			o = s.option(form.Flag, 'ifb_direct_xmit', _('Hand the shaped downloads back directly'),
+				_('The IFB hands each download back as soon as its queue sends it, instead of one softirq later from a tasklet: less CPU per packet, and the packet is still in cache when forwarding or software flow offloading takes it. Only under a queue that never sends a packet straight past itself (CAKE and HTB, as SQM sets them up); otherwise, and while the tasklet still has packets to hand back, the tasklet does it, as in OpenWrt. When disabled, the tasklet always does it: disable it to compare, or if downloads misbehave. It applies at once.'));
+
+			o = s.option(form.DummyValue, '_ifb_direct_xmit_status', _('Status'));
+			o.rawhtml = false;
+			o.cfgvalue = function() {
+				return ifbDirectXmit == 'Y' ? _('The IFB hands the shaped downloads back directly.') : _('The IFB hands the shaped downloads back from a tasklet.');
 			};
 		}
 

@@ -8,6 +8,7 @@
 				"/sbin/wifi": [ "exec" ],
 				"/usr/sbin/logread -e wifi": [	"exec" ],
 				"/sys/kernel/debug/cake_mq/sync_time_ns": [ "read" ],
+				"/sys/module/ifb/parameters/direct_xmit": [ "read" ],
 				"/sys/module/ifb/parameters/nf_ingress": [ "read" ],
 				"/sys/module/nf_flow_table/parameters/sqm_compat": [ "read" ],
 				"/sys/module/mt7915e/parameters/deferred_airtime_report": [ "read" ]
