@@ -14,6 +14,11 @@ var defaultSyncTime = '200000';
  */
 var sqmCompatPath = '/sys/module/nf_flow_table/parameters/sqm_compat';
 
+/* ifb's parameter that lets the flowtable offload the shaped downloads
+ * (kernel hack 999-716), set from "sqm_flow_offloading_downloads".
+ */
+var ifbNfIngressPath = '/sys/module/ifb/parameters/nf_ingress';
+
 /* Apply sync_time only once the change has been committed, so that
  * advanced_setup reads the new value from uci instead of the old one.
  */
@@ -36,13 +41,15 @@ return view.extend({
 			L.resolveDefault(fs.trimmed('/sys/kernel/debug/cake_mq/sync_time_ns'), ''),
 			L.resolveDefault(uci.load('sqm'), null),
 			L.resolveDefault(fs.trimmed(sqmCompatPath), null),
-			L.resolveDefault(uci.load('firewall'), null)
+			L.resolveDefault(uci.load('firewall'), null),
+			L.resolveDefault(fs.trimmed(ifbNfIngressPath), null)
 		]);
 	},
 
 	render: function(data) {
 		var runtimeValue = data[1] || defaultSyncTime;
 		var sqmCompat = data[3];
+		var ifbNfIngress = data[5];
 		var mqInUse = uci.sections('sqm', 'queue').some(function(s) {
 			return s.use_mq == '1';
 		});
@@ -76,7 +83,14 @@ return view.extend({
 			s.addremove = false;
 
 			o = s.option(form.Flag, 'sqm_flow_offloading', _('Keep SQM working with software flow offloading'),
-				_('Downloads are taken in at the device where SQM shapes them, so they are shaped and take the regular path, as they already do with SQM on a WAN port without PPPoE or VLAN. Uploads stay offloaded and keep their connection for CAKE; on a VLAN WAN, whose device the firewall leaves out of the flowtable, the whole connection takes the regular path instead. When disabled, offloading works as in OpenWrt. It applies at once, also to the connections already running. Hardware flow offloading skips SQM whatever this option says.'));
+				_('Downloads are taken in at the device where SQM shapes them, so they are always shaped first, as with SQM on a WAN port without PPPoE or VLAN. Uploads stay offloaded and keep their connection for CAKE; on a VLAN WAN, whose device the firewall leaves out of the flowtable, the whole connection takes the regular path instead. When disabled, offloading works as in OpenWrt. It applies at once, also to the connections already running. Hardware flow offloading skips SQM whatever this option says.'));
+
+			if (ifbNfIngress != null) {
+				o = s.option(form.Flag, 'sqm_flow_offloading_downloads', _('Offload the shaped downloads'),
+					_('Once the IFB has shaped them, downloads go on through the fast path of software flow offloading instead of the regular path, which saves CPU at high speeds. When disabled, they are shaped and take the regular path, as SQM with ingress shaping always did: disable it to compare, or if downloads misbehave.'));
+				o.default = '1';
+				o.depends('sqm_flow_offloading', '1');
+			}
 
 			o = s.option(form.DummyValue, '_sqm_flow_offloading_status', _('Status'));
 			o.rawhtml = false;
@@ -86,6 +100,9 @@ return view.extend({
 				];
 
 				parts.push(sqmCompat == 'Y' ? _('The kernel keeps SQM working with it.') : _('The kernel does not keep SQM working with it.'));
+
+				if (sqmCompat == 'Y' && ifbNfIngress != null)
+					parts.push(ifbNfIngress == 'Y' ? _('Shaped downloads are offloaded.') : _('Shaped downloads take the regular path.'));
 
 				if (hwOn)
 					parts.push(_('Hardware flow offloading is on: the connections it takes skip SQM.'));
@@ -116,7 +133,7 @@ return view.extend({
 		};
 
 		o = s.option(form.ListValue, 'cake_ifb_tx_queues_mode', _('IFB ingress TX queues'),
-			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). Software flow offloading doesn\'t change this: with ingress shaping, downloads go through the IFB and never reach the flowtable. `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
+			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). Software flow offloading doesn\'t change this: with ingress shaping, downloads go through the IFB first, and reach its fast path only after it, with "Offload the shaped downloads". `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
 		o.value('1', _('1'));
 		o.value('half', _('Half of cores (Default)'));
 		o.value('all', _('All cores'));
