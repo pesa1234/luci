@@ -8,6 +8,12 @@
 /* Kernel default of g_sync_time_ns in sch_cake. */
 var defaultSyncTime = '200000';
 
+/* nf_flow_table's parameter behind "SQM with software flow offloading"
+ * (kernel hack 999-714/715): Y or N, missing on a kernel without it, which
+ * gets no such section.
+ */
+var sqmCompatPath = '/sys/module/nf_flow_table/parameters/sqm_compat';
+
 /* Apply sync_time only once the change has been committed, so that
  * advanced_setup reads the new value from uci instead of the old one.
  */
@@ -28,20 +34,26 @@ return view.extend({
 		return Promise.all([
 			uci.load('advanced'),
 			L.resolveDefault(fs.trimmed('/sys/kernel/debug/cake_mq/sync_time_ns'), ''),
-			L.resolveDefault(uci.load('sqm'), null)
+			L.resolveDefault(uci.load('sqm'), null),
+			L.resolveDefault(fs.trimmed(sqmCompatPath), null),
+			L.resolveDefault(uci.load('firewall'), null)
 		]);
 	},
 
 	render: function(data) {
 		var runtimeValue = data[1] || defaultSyncTime;
+		var sqmCompat = data[3];
 		var mqInUse = uci.sections('sqm', 'queue').some(function(s) {
 			return s.use_mq == '1';
 		});
+		var fwDefaults = uci.sections('firewall', 'defaults')[0] || {};
+		var sfoOn = fwDefaults.flow_offloading == '1';
+		var hwOn = sfoOn && fwDefaults.flow_offloading_hw == '1';
 
-		/* Both settings only affect cake_mq, which SQM uses only on queues
-		 * with use_mq enabled: without one there is nothing to configure.
+		/* The cake_mq settings only affect queues with use_mq enabled:
+		 * without one there is nothing to configure for them.
 		 */
-		if (!mqInUse) {
+		if (!mqInUse && sqmCompat == null) {
 			this.handleSaveApply = null;
 			this.handleSave = null;
 			this.handleReset = null;
@@ -53,10 +65,40 @@ return view.extend({
 			]);
 		}
 
-		var m = new form.Map('advanced');
-		var s = m.section(form.TypedSection, 'defaults', _('CAKE Settings'),
+		var m = new form.Map('advanced', _('CAKE Settings'), mqInUse ? null :
+			_('The cake_mq settings only apply to SQM queues with "use_mq" enabled. No SQM queue has it enabled, so they are not shown.'));
+		var s, o;
+
+		if (sqmCompat != null) {
+			s = m.section(form.TypedSection, 'defaults', _('SQM with software flow offloading'),
+				_('Software flow offloading (Network → Firewall → Routing/NAT Offloading) sends the packets of an established connection on a shorter path, and SQM loses some of them on the way. The downloads of a PPPoE or VLAN WAN device (pppoe-wan, eth1.100) are taken in at the port below it and skip its ingress shaping altogether. The uploads reach CAKE without their connection, so its "nat" option sees every IPv4 upload as coming from the router: per-host fairness (dual-srchost, triple-isolate, the share by host of cake_mq) is lost.'));
+			s.anonymous = true;
+			s.addremove = false;
+
+			o = s.option(form.Flag, 'sqm_flow_offloading', _('Keep SQM working with software flow offloading'),
+				_('Downloads are taken in at the device where SQM shapes them, so they are shaped and take the regular path, as they already do with SQM on a WAN port without PPPoE or VLAN. Uploads stay offloaded and keep their connection for CAKE; on a VLAN WAN, whose device the firewall leaves out of the flowtable, the whole connection takes the regular path instead. When disabled, offloading works as in OpenWrt. It applies at once, also to the connections already running. Hardware flow offloading skips SQM whatever this option says.'));
+
+			o = s.option(form.DummyValue, '_sqm_flow_offloading_status', _('Status'));
+			o.rawhtml = false;
+			o.cfgvalue = function() {
+				var parts = [
+					sfoOn ? _('Software flow offloading is on.') : _('Software flow offloading is off.')
+				];
+
+				parts.push(sqmCompat == 'Y' ? _('The kernel keeps SQM working with it.') : _('The kernel does not keep SQM working with it.'));
+
+				if (hwOn)
+					parts.push(_('Hardware flow offloading is on: the connections it takes skip SQM.'));
+
+				return parts.join(' ');
+			};
+		}
+
+		if (!mqInUse)
+			return m.render();
+
+		s = m.section(form.TypedSection, 'defaults', _('cake_mq'),
 			_('Configure global CAKE-related defaults. sync_time sets how often cake_mq works out each sub-cake\'s share of the rate, while the IFB queue policy sets how many TX queues sqm-scripts creates for ingress shaping when SQM uses multiqueue. For most setups, keep sync_time = 200000 ns and IFB queues = Half of cores.'));
-		var o;
 
 		s.anonymous = true;
 		s.addremove = false;
