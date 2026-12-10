@@ -3,7 +3,8 @@
 		"description": "Grant access to firewall configuration",
 		"read": {
 			"file": {
-				"/etc/firewall.user": [ "read" ]
+				"/etc/firewall.user": [ "read" ],
+				"/sys/module/nf_flow_table/parameters/sqm_compat": [ "read" ]
 			},
 			"ubus": {
 				"file": [ "read" ],

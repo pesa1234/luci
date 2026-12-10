@@ -1,5 +1,6 @@
 'use strict';
 'require view';
+'require fs';
 'require rpc';
 'require uci';
 'require form';
@@ -18,7 +19,10 @@ return view.extend({
 	load() {
 		return Promise.all([
 			this.callConntrackHelpers(),
-			firewall.getDefaults()
+			firewall.getDefaults(),
+			/* present only on a kernel that keeps SQM working with
+			 * software flow offloading */
+			L.resolveDefault(fs.trimmed('/sys/module/nf_flow_table/parameters/sqm_compat'), null)
 		]);
 	},
 
@@ -29,7 +33,7 @@ return view.extend({
 			return this.renderZones(data);
 	},
 
-	renderZones([ctHelpers, fwDefaults]) {
+	renderZones([ctHelpers, fwDefaults, sqmCompat]) {
 		let m, s, o, out;
 		const fw4 = L.hasSystemFeature('firewall4');
 
@@ -80,18 +84,24 @@ return view.extend({
 			o = s.option(form.RichListValue, "offloading_type", _("Flow offloading type"));
 			o.value('0', _("None"));
 			o.value('1', _("Software flow offloading"), _('Software based offloading for routing/NAT.'));
+			if (sqmCompat != null || uci.get('firewall', '@defaults[0]', 'flow_offloading_sqm') === '1')
+				o.value('3', _("Software flow offloading with SQM"), _('Software based offloading for routing/NAT that keeps SQM working: downloads are shaped before they are offloaded, also on a PPPoE or VLAN WAN, and CAKE keeps its per-host fairness with NAT.'));
 			o.value('2', _("Hardware flow offloading"), _('Hardware based offloading for routing with/without NAT.') + ' ' + _(' Requires hardware NAT support.'));
 			o.optional = false;
 			o.load = function (section_id) {
 				const flow_offloading = uci.get('firewall', section_id, 'flow_offloading');
 				const flow_offloading_hw = uci.get('firewall', section_id, 'flow_offloading_hw');
-				return (flow_offloading === '1')
-					? (flow_offloading_hw === '1' ? '2' : '1')
-					: '0';
+				const flow_offloading_sqm = uci.get('firewall', section_id, 'flow_offloading_sqm');
+				if (flow_offloading !== '1')
+					return '0';
+				if (flow_offloading_hw === '1')
+					return '2';
+				return (flow_offloading_sqm === '1') ? '3' : '1';
 			};
 			o.write = function(section_id, value) {
 				uci.set('firewall', section_id, 'flow_offloading', value === '0' ? null : '1');
 				uci.set('firewall', section_id, 'flow_offloading_hw', value === '2' ? '1' : null);
+				uci.set('firewall', section_id, 'flow_offloading_sqm', value === '3' ? '1' : null);
 			};
 						
 		}
