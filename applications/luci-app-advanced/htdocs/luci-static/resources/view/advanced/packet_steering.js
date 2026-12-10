@@ -4,12 +4,10 @@
 'require fs';
 'require form';
 
-/* The Ethernet driver's RX options (kernel patches 999-9928 to 999-9932),
- * which advanced_setup writes from this section: missing on a kernel
- * without them, and without RSS (eth0 with one RX queue, as on the MT7981)
- * they have nothing to act on, so the page leaves them out.
+/* The RSS table, which advanced_setup sets from this section: without RSS
+ * (eth0 with one RX queue, as on the MT7981) there is none, so the page
+ * leaves it out.
  */
-const mtkParams = '/sys/module/mtk_eth/parameters/';
 const ethQueues = '/sys/class/net/eth0/queues';
 
 return view.extend({
@@ -17,20 +15,12 @@ return view.extend({
 		return Promise.all([
 			uci.load('advanced'),
 			uci.load('network'),
-			L.resolveDefault(fs.trimmed(mtkParams + 'pdma_stag'), null),
-			L.resolveDefault(fs.trimmed(mtkParams + 'dsa_gro'), null),
-			L.resolveDefault(fs.trimmed(mtkParams + 'rx_dim_per_ring'), null),
-			L.resolveDefault(fs.trimmed(mtkParams + 'rx_dim_max_us'), null),
 			L.resolveDefault(fs.list(ethQueues), [])
 		]);
 	},
 
 	render: function(data) {
-		let pdmaStag = data[2];
-		let dsaGro = data[3];
-		let dimPerRing = data[4];
-		let dimMaxUs = data[5];
-		let hasRss = (data[6] || []).some(function(e) { return e.name == 'rx-3'; });
+		let hasRss = (data[2] || []).some(function(e) { return e.name == 'rx-3'; });
 		let m = new form.Map('advanced');
 		let pktSteering = uci.get('network', 'globals', 'packet_steering') || '1';
 
@@ -72,47 +62,19 @@ return view.extend({
 		o.datatype = 'integer';
 		o.default = '30';
 
-		if (!hasRss || pdmaStag == null)
+		if (!hasRss)
 			return m.render();
 
 		s = m.section(form.TypedSection, 'advanced_packet_steering', _('Ethernet RX'),
-			_('The Ethernet frame engine receives on four RX rings, each with its own interrupt and CPU (ring N on CPU N): RSS spreads the connections of one side over them, and everything else arrives on ring 0. Packet steering (RPS) then spreads over other CPUs what arrives on one. These settings apply to the next packet, without a restart; unset, each is as the kernel has it.'));
+			_('The Ethernet frame engine receives on four RX rings, each with its own interrupt and CPU (ring N on CPU N): RSS spreads the connections of the wired LAN ports over them, and everything the WAN port (eth1) receives arrives on ring 0, which advanced packet steering spreads over CPU1-3. This applies to the next packet, without a restart.'));
 
 		s.anonymous = true;
 		s.addremove = false;
 
-		o = s.option(form.ListValue, 'rss_side', _('RSS spreads'),
-			_('LAN ports (default): the connections of the wired LAN ports spread over the four rings, and everything the WAN port (eth1) receives arrives on ring 0, which advanced packet steering spreads over CPU1-3. WAN port: what eth1 receives spreads over the rings, and the LAN ports arrive on ring 0, which advanced packet steering spreads over CPU1-3. RSS spreads connections, not packets: a single connection, such as one VPN tunnel to one server, stays on one ring either way.'));
-		o.value('lan', _('LAN ports (default)'));
-		o.value('wan', _('WAN port (eth1)'));
-		o.default = 'lan';
-		o.rmempty = false;
-
 		o = s.option(form.Flag, 'rss_ring0', _('Ring 0 in RSS'),
-			_('Off: what RSS spreads goes to rings 1-3 (CPU1-3) only, so ring 0 (CPU0) is left with the side RSS doesn\'t spread, and with handing it to packet steering. On (default): all four rings.'));
+			_('Off: the LAN ports\' connections go to rings 1-3 (CPU1-3) only, so ring 0 (CPU0) is left with the WAN port, and with handing it to packet steering. On (default): all four rings.'));
 		o.default = '1';
 		o.rmempty = false;
-
-		if (dsaGro != null) {
-			o = s.option(form.Flag, 'dsa_gro', _('LAN frames in one pass'),
-				_('What the LAN ports receive goes from the Ethernet driver straight into GRO on its port (lan1-5), in one pass rather than through eth0 first and then the port\'s own queue, a second pass in a softirq: less CPU for LAN traffic. Packet steering then runs on the ports instead of eth0. While anything takes the frames on eth0 itself (tcpdump -i eth0, tc or netfilter ingress on eth0), they take the usual path. Default: off.'));
-			o.default = '0';
-			o.rmempty = false;
-		}
-
-		if (dimPerRing != null) {
-			o = s.option(form.Flag, 'rx_dim_per_ring', _('Interrupt moderation per ring'),
-				_('Adaptive interrupt moderation holds an RX interrupt back to gather more packets, by how busy the traffic is. On: each ring by its own traffic, so a quiet ring isn\'t held back as long as the busiest one. Off (default): one setting, from all the rings, for all of them.'));
-			o.default = '0';
-			o.rmempty = false;
-		}
-
-		if (dimMaxUs != null) {
-			o = s.option(form.Value, 'rx_dim_max_us', _('Longest RX interrupt delay (µs)'),
-				_('The longest adaptive moderation may hold an RX interrupt back. 0 (default): as it picks, up to 260 µs. A cap such as 40 lowers the latency of a busy ring, for a little more CPU.'));
-			o.datatype = 'uinteger';
-			o.placeholder = '0';
-		}
 
 		return m.render();
 	}
