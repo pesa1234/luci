@@ -11,7 +11,12 @@
 				"/sys/module/ifb/parameters/direct_xmit": [ "read" ],
 				"/sys/module/ifb/parameters/nf_ingress": [ "read" ],
 				"/sys/module/nf_flow_table/parameters/sqm_compat": [ "read" ],
-				"/sys/module/mt7915e/parameters/deferred_airtime_report": [ "read" ]
+				"/sys/module/mt7915e/parameters/deferred_airtime_report": [ "read" ],
+				"/sys/module/mtk_eth/parameters/pdma_stag": [ "read" ],
+				"/sys/module/mtk_eth/parameters/dsa_gro": [ "read" ],
+				"/sys/module/mtk_eth/parameters/rx_dim_per_ring": [ "read" ],
+				"/sys/module/mtk_eth/parameters/rx_dim_max_us": [ "read" ],
+				"/sys/class/net/eth0/queues": [ "list" ]
 			},
 			"ubus": {
 				"file": [ "read" ],
