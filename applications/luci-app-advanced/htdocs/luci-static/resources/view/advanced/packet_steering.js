@@ -114,11 +114,6 @@ return view.extend({
 			o.placeholder = '0';
 		}
 
-		o = s.option(form.Flag, 'napi_pin', _('Pin the NAPI threads'),
-			_('Run each of the Ethernet driver\'s NAPI threads (TX, RX rings 0-3) only on the CPU that takes its interrupt: TX on CPU1, ring N on CPU N. Each ring\'s work then stays where its interrupt is, but a busy CPU can\'t hand it to another. Off (default): the scheduler places them. GL-MT6000 only.'));
-		o.default = '0';
-		o.rmempty = false;
-
 		return m.render();
 	}
 });
