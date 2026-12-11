@@ -2,6 +2,9 @@
 	"luci-app-ksmbd": {
 		"description": "Grant access to LuCI app ksmbd",
 		"read": {
+			"ubus": {
+				"luci.ksmbd": [ "listUsers" ]
+			},
 			"file": {
 				"/etc/ksmbd/ksmbd.conf.template": [ "read" ],
 				"/var/run/config/ksmbd": [ "read" ],
@@ -11,21 +14,18 @@
 				"/etc/passwd": [ "read" ],
 				"/etc/group": [ "read" ]
 			},
-			"ubus": {
-				"luci.ksmbd": [ "list" ]
-			},
 			"uci": [ "ksmbd" ]
 		},
 		"write": {
+			"ubus": {
+				"luci.ksmbd": [ "setUser", "deleteUser" ]
+			},
 			"file": {
 				"/bin/mkdir": [ "exec" ],
 				"/etc/ksmbd/ksmbd.conf.template": [ "write" ],
 				"/var/run/config/ksmbd": [ "write" ],
 				"/tmp/run/config/ksmbd": [ "write" ],
 				"/etc/init.d/ksmbd reload": [ "exec" ]
-			},
-			"ubus": {
-				"luci.ksmbd": [ "add", "passwd", "delete" ]
 			},
 			"uci": [ "ksmbd" ]
 		}
