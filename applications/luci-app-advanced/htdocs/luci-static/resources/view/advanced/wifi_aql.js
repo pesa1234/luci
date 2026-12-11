@@ -11,13 +11,13 @@
  */
 var presets = {
 	kernel: [ 5000, 12000, 24000 ],
-	moderate: [ 2500, 6000, 12000 ],
+	best: [ 2500, 5000, 6000 ],
 	low: [ 1500, 4000, 8000 ],
 	lowest: [ 1000, 2500, 5000 ]
 };
 
 /* What advanced_setup applies with wifi_aql unset. */
-var defaultPreset = 'low';
+var defaultPreset = 'best';
 
 var runtimeId = 'advanced-aql-runtime';
 
@@ -81,7 +81,7 @@ return view.extend({
 		o = s.option(form.ListValue, 'wifi_aql', _('AQL preset'),
 			_('Each station may always have the low limit queued per access category, and the high one while the radio has less than the threshold queued in all.'));
 		o.value('kernel', presetLabel('kernel', _('Kernel default')));
-		o.value('moderate', presetLabel('moderate', _('Moderate')));
+		o.value('best', presetLabel('best', _('Best')));
 		o.value('low', presetLabel('low', _('Low')));
 		o.value('lowest', presetLabel('lowest', _('Lowest latency')));
 		o.default = defaultPreset;
