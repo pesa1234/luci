@@ -36,9 +36,22 @@
 			"path": "advanced/edcca"
 		}
 	},
+	"admin/advanced/wifi_aql": {
+		"title": "Wi-Fi AQL",
+		"order": 4,
+		"action": {
+			"type": "view",
+			"path": "advanced/wifi_aql"
+		},
+		"depends": {
+			"fs": {
+				"/sys/kernel/debug/ieee80211": "directory"
+			}
+		}
+	},
 	"admin/advanced/packet_steering": {
 		"title": "Packet Steering",
-		"order": 4,
+		"order": 5,
 		"action": {
 			"type": "view",
 			"path": "advanced/packet_steering"
@@ -46,7 +59,7 @@
 	},
 	"admin/advanced/hqos": {
 		"title": "HQoS",
-		"order": 5,
+		"order": 6,
 		"action": {
 			"type": "view",
 			"path": "advanced/hqos"
@@ -59,7 +72,7 @@
 	},
 	"admin/advanced/cake": {
 		"title": "CAKE Settings",
-		"order": 6,
+		"order": 7,
 		"action": {
 			"type": "view",
 			"path": "advanced/cake"
@@ -74,7 +87,7 @@
 	},
 	"admin/advanced/usb": {
 		"title": "USB",
-		"order": 7,
+		"order": 8,
 		"action": {
 			"type": "view",
 			"path": "advanced/usb"

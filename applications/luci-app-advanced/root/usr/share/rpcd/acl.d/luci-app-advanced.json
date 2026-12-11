@@ -4,6 +4,7 @@
 		"read": {
 			"file": {
 				"/etc/init.d/advanced_setup runtime_atf": [ "exec" ],
+				"/etc/init.d/advanced_setup runtime_aql": [ "exec" ],
 				"/sbin/logread -e wifi": [ "exec" ],
 				"/sbin/wifi": [ "exec" ],
 				"/usr/sbin/logread -e wifi": [	"exec" ],
