@@ -6,14 +6,11 @@
 'require form';
 
 // Project code format is tabs, not spaces
+
+// Auto, the default, sends neither thresholds nor compensation: the
+// firmware keeps its own thresholds and hostapd its compensation (-6),
+// as MediaTek ships them. The presets below set fixed values.
 const mapProfiles = {
-	default: {
-		compensation: '-6',
-		thres_0: '-60',
-		thres_1: '-62',
-		thres_2: '-59',
-		thres_3: '-54'
-	},
 	conservative: {
 		compensation: '-10',
 		thres_0: '-65',
@@ -44,7 +41,8 @@ const mapProfiles = {
 	}
 };
 
-const defaultProfile = mapProfiles.default;
+// Starting values of Custom.
+const defaultProfile = mapProfiles.stable;
 const presetProfiles = Object.keys(mapProfiles);
 const presetValueOptions = [ 'compensation', 'thres_0', 'thres_1', 'thres_2', 'thres_3' ];
 const pendingProfiles = {};
@@ -67,13 +65,19 @@ function getSectionValues(section_id) {
 
 function detectSectionProfile(section_id) {
 	const storedProfile = uci.get('advanced', section_id, 'profile');
+
+	if (storedProfile === 'custom' || mapProfiles[storedProfile] != null)
+		return storedProfile;
+
+	// "default" was the name of auto before auto sent no values.
+	if (storedProfile === 'auto' || storedProfile === 'default')
+		return 'auto';
+
+	if (uci.get('advanced', section_id, 'compensation') == null &&
+	    uci.get('advanced', section_id, 'thres_0') == null)
+		return 'auto';
+
 	const values = getSectionValues(section_id);
-
-	if (storedProfile === 'custom')
-		return storedProfile;
-
-	if (mapProfiles[storedProfile] != null)
-		return storedProfile;
 
 	for (let profile of presetProfiles) {
 		const settings = mapProfiles[profile];
@@ -91,13 +95,10 @@ function detectSectionProfile(section_id) {
 
 function getSelectedProfile(section_id) {
 	const pendingProfile = pendingProfiles[section_id];
-	const storedProfile = uci.get('advanced', section_id, 'profile');
 
-	if (pendingProfile === 'custom' || mapProfiles[pendingProfile] != null)
+	if (pendingProfile === 'auto' || pendingProfile === 'custom' ||
+	    mapProfiles[pendingProfile] != null)
 		return pendingProfile;
-
-	if (storedProfile === 'custom' || mapProfiles[storedProfile] != null)
-		return storedProfile;
 
 	return detectSectionProfile(section_id);
 }
@@ -138,7 +139,20 @@ function syncPresetValues(section_id, profile) {
 	const settings = mapProfiles[profile];
 	let changed = false;
 
-	if (settings == null)
+	// Custom keeps its values, filling in the ones never set, which
+	// the form shows but does not write while they are unchanged.
+	if (profile === 'custom') {
+		for (let option of presetValueOptions) {
+			if (uci.get('advanced', section_id, option) == null) {
+				uci.set('advanced', section_id, option, defaultProfile[option]);
+				changed = true;
+			}
+		}
+
+		return changed;
+	}
+
+	if (profile !== 'auto' && settings == null)
 		return changed;
 
 	if (uci.get('advanced', section_id, 'profile') !== profile)
@@ -146,11 +160,17 @@ function syncPresetValues(section_id, profile) {
 
 	uci.set('advanced', section_id, 'profile', profile);
 
+	// Auto removes the values, so that hostapd sends none.
 	for (let option of presetValueOptions) {
-		if (uci.get('advanced', section_id, option) !== settings[option])
+		const value = settings ? settings[option] : null;
+
+		if (uci.get('advanced', section_id, option) != value)
 			changed = true;
 
-		uci.set('advanced', section_id, option, settings[option]);
+		if (value != null)
+			uci.set('advanced', section_id, option, value);
+		else
+			uci.unset('advanced', section_id, option);
 	}
 
 	return changed;
@@ -207,7 +227,7 @@ return view.extend({
 
 		map = new form.Map('advanced');
 
-		description = _('Energy Detect Clear Channel Assessment (EDCCA) controls how aggressively the radio considers the channel busy before transmitting. Select a preset to preview fixed values in read-only fields, or choose Custom to edit the values directly. Wi-Fi is restarted only after Save & Apply.');
+		description = _('Energy Detect Clear Channel Assessment (EDCCA) sets the energy above which the radio holds back its transmissions, for energy it does not decode as Wi-Fi. It does not change the range. Auto, the default, keeps the thresholds of the firmware. A preset sets fixed values, shown read-only; Custom lets you edit them. Higher thresholds transmit over more interference, lower ones defer more. Wi-Fi is restarted only after Save & Apply.');
 		if (!hasBw160)
 			description += ' ' + _('The BW160 threshold is not shown: the firmware of this device has thresholds for BW20, BW40 and BW80 only.');
 
@@ -227,8 +247,8 @@ return view.extend({
 		};
 
 		o = s.option(form.ListValue, 'profile', _('EDCCA Profile'),
-			_('Preset profiles show non-editable values. Custom unlocks direct editing.'));
-		o.value('default', _('Default'));
+			_('Auto keeps the firmware thresholds. Preset profiles show non-editable values. Custom unlocks direct editing.'));
+		o.value('auto', _('Auto (default)'));
 		o.value('conservative', _('Conservative'));
 		o.value('stable', _('Stable'));
 		o.value('balanced', _('Balanced'));
@@ -252,7 +272,7 @@ return view.extend({
 			needsWifiRestart = true;
 		};
 
-		o = s.option(form.Value, 'compensation', _('EDCCA Compensation'), _('Code default: -6. Range: -126 to 126.'));
+		o = s.option(form.Value, 'compensation', _('EDCCA Compensation'), _('hostapd default: -6. Range: -126 to 126.'));
 		o.value('-10', _('-10'));
 		o.value('-6', _('-6'));
 		o.value('-4', _('-4'));
@@ -275,7 +295,7 @@ return view.extend({
 			return getPresetDisplayValue(section_id, 'compensation');
 		};
 
-		o = s.option(form.Value, 'thres_0', _('EDCCA Threshold BW20'), _('Code default: -60 dBm. Range: -126 to 0 dBm.'));
+		o = s.option(form.Value, 'thres_0', _('EDCCA Threshold BW20'), _('Starting value: -60 dBm. Range: -126 to 0 dBm.'));
 		o.value('-65', _('-65'));
 		o.value('-60', _('-60'));
 		o.value('-57', _('-57'));
@@ -298,7 +318,7 @@ return view.extend({
 			return getPresetDisplayValue(section_id, 'thres_0');
 		};
 
-		o = s.option(form.Value, 'thres_1', _('EDCCA Threshold BW40'), _('Code default: -62 dBm. Range: -126 to 0 dBm.'));
+		o = s.option(form.Value, 'thres_1', _('EDCCA Threshold BW40'), _('Starting value: -62 dBm. Range: -126 to 0 dBm.'));
 		o.value('-67', _('-67'));
 		o.value('-62', _('-62'));
 		o.value('-59', _('-59'));
@@ -321,7 +341,7 @@ return view.extend({
 			return getPresetDisplayValue(section_id, 'thres_1');
 		};
 
-		o = s.option(form.Value, 'thres_2', _('EDCCA Threshold BW80'), _('Code default: -59 dBm. Range: -126 to 0 dBm.'));
+		o = s.option(form.Value, 'thres_2', _('EDCCA Threshold BW80'), _('Starting value: -59 dBm. Range: -126 to 0 dBm.'));
 		o.value('-64', _('-64'));
 		o.value('-59', _('-59'));
 		o.value('-56', _('-56'));
@@ -346,7 +366,7 @@ return view.extend({
 
 		// Presets still write thres_3, since hostapd takes four values.
 		if (hasBw160) {
-			o = s.option(form.Value, 'thres_3', _('EDCCA Threshold BW160'), _('Code default: -54 dBm. Range: -126 to 0 dBm.'));
+			o = s.option(form.Value, 'thres_3', _('EDCCA Threshold BW160'), _('Starting value: -54 dBm. Range: -126 to 0 dBm.'));
 			o.value('-59', _('-59'));
 			o.value('-54', _('-54'));
 			o.value('-52', _('-52'));
