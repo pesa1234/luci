@@ -121,7 +121,7 @@ return view.extend({
 		}
 
 		s = m.section(form.TypedSection, 'defaults', _('cake_mq'),
-			_('Configure global CAKE-related defaults. sync_time sets how often cake_mq works out each sub-cake\'s share of the rate, while the IFB queue policy sets how many TX queues sqm-scripts creates for ingress shaping when SQM uses multiqueue. For most setups, keep sync_time = 200000 ns and IFB queues = Half of cores.'));
+			_('Configure global CAKE-related defaults. sync_time sets how often cake_mq works out each sub-cake\'s share of the rate, while the IFB queue policy sets how many TX queues sqm-scripts creates for ingress shaping when SQM uses multiqueue. For most setups, keep sync_time = 200000 ns and IFB queues = All cores.'));
 
 		s.anonymous = true;
 		s.addremove = false;
@@ -139,14 +139,14 @@ return view.extend({
 		};
 
 		o = s.option(form.ListValue, 'cake_ifb_tx_queues_mode', _('IFB ingress TX queues'),
-			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). Software flow offloading doesn\'t change this: with ingress shaping, downloads go through the IFB first, and reach its fast path only after it, with "Software flow offloading with SQM" in the firewall. `Half of cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
+			_('How many TX queues sqm-scripts creates on ingress IFB devices when use_mq is enabled. `1` creates a single-queue IFB and keeps download shaping on plain cake. More queues spread the downloads over more sub-cakes: cake_mq shares the rate between them by demand and by host, so they cost no speed or fairness, but they spread the work over CPU cores only where the WAN\'s packets arrive on several cores (RSS or packet steering). Software flow offloading doesn\'t change this: with ingress shaping, downloads go through the IFB first, and reach its fast path only after it, with "Software flow offloading with SQM" in the firewall. `All cores` is the default. After changing this option, restart SQM so the IFB device is recreated with the new queue count.'));
 		o.value('1', _('1'));
-		o.value('half', _('Half of cores (Default)'));
-		o.value('all', _('All cores'));
-		o.default = 'half';
+		o.value('half', _('Half of cores'));
+		o.value('all', _('All cores (Default)'));
+		o.default = 'all';
 		o.rmempty = false;
 		o.cfgvalue = function(section_id) {
-			return uci.get('advanced', section_id, 'cake_ifb_tx_queues_mode') || 'half';
+			return uci.get('advanced', section_id, 'cake_ifb_tx_queues_mode') || 'all';
 		};
 		o.write = function(section_id, value) {
 			uci.set('advanced', section_id, 'cake_ifb_tx_queues_mode', value);

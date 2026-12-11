@@ -10,7 +10,7 @@ if ! uci show advanced.@defaults[0] >/dev/null 2>&1; then
 fi
 
 if ! uci -q get advanced.@defaults[0].cake_ifb_tx_queues_mode >/dev/null 2>&1; then
-    uci set advanced.@defaults[0].cake_ifb_tx_queues_mode='half'
+    uci set advanced.@defaults[0].cake_ifb_tx_queues_mode='all'
     uci commit advanced
 fi
 
