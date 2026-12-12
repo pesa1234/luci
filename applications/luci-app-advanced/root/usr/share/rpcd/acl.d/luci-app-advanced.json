@@ -13,7 +13,8 @@
 				"/sys/module/ifb/parameters/nf_ingress": [ "read" ],
 				"/sys/module/nf_flow_table/parameters/sqm_compat": [ "read" ],
 				"/sys/module/mt7915e/parameters/deferred_airtime_report": [ "read" ],
-				"/sys/class/net/eth0/queues": [ "list" ]
+				"/sys/class/net/eth0/queues": [ "list" ],
+				"/sys/class/net/eth0/dsa": [ "list" ]
 			},
 			"ubus": {
 				"file": [ "read" ],
