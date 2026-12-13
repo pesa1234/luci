@@ -775,6 +775,45 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 	},
 
 	/**
+	 * Describe a radar check that holds an access point back, from the
+	 * `get_status` reply of hostapd: a CAC on the operating channel, or a
+	 * zero-wait DFS AP that serves narrower or elsewhere until the
+	 * background CAC of its configured channels has passed.
+	 *
+	 * @param {Object} status
+	 * The hostapd status, as {@link LuCI.network.WifiNetwork#getHostapdStatus}
+	 * returns it.
+	 * @returns {null|string}
+	 * A localized description, or null when no radar check is pending.
+	 */
+	formatWifiDFSState(status) {
+		const dfs = status?.dfs;
+		const left = (s) => (s >= 60)
+			? _('%d min').format(Math.ceil(s / 60))
+			: _('%d s').format(s);
+
+		if (!dfs)
+			return null;
+
+		if (dfs.cac_active)
+			return _('Radar check (CAC) on channel %d, %s left; no transmission until then')
+				.format(status.channel, left(dfs.cac_seconds_left));
+
+		if (!dfs.staged_channel ||
+		    (status.channel == dfs.staged_channel && status.chan_width >= dfs.staged_width))
+			return null;
+
+		if (dfs.background_cac_active)
+			return _('%d MHz on channel %d after the radar check of channels %d-%d, %s left')
+				.format(dfs.staged_width, dfs.staged_channel,
+					dfs.background_first_channel, dfs.background_last_channel,
+					left(dfs.background_cac_seconds_left));
+
+		return _('%d MHz on channel %d once its channels are free of radar')
+			.format(dfs.staged_width, dfs.staged_channel);
+	},
+
+	/**
 	 * Flushes the local network state cache and fetches updated information
 	 * from the remote `ubus` apis.
 	 *
@@ -4394,7 +4433,9 @@ WifiNetwork = baseclass.extend(/** @lends LuCI.network.WifiNetwork.prototype */ 
 	 * @returns {Promise<Array<LuCI.network.WifiPeerEntry>>}
 	 * Returns the associated peers, with a `security` object containing
 	 * `akm` and `pairwise_cipher` for matching AP clients, and `auth_alg`
-	 * where hostapd reports how the client authenticated.
+	 * where hostapd reports how the client authenticated, and `max_width`,
+	 * the widest channel in MHz the client supports, where hostapd reports
+	 * it.
 	 */
 	async getAssocListWithSecurity() {
 		const stations = await this.getAssocList();
@@ -4408,24 +4449,42 @@ WifiNetwork = baseclass.extend(/** @lends LuCI.network.WifiNetwork.prototype */ 
 			method: 'get_clients',
 			expect: { clients: {} }
 		})(), {});
-		const securityByMac = new Map();
+		const clientByMac = new Map();
 
 		for (const [mac, client] of Object.entries(clients)) {
-			if (!client.security)
-				continue;
-
-			securityByMac.set(mac.toLowerCase(), client.security);
+			clientByMac.set(mac.toLowerCase(), client);
 			for (const link of client.links ?? [])
-				securityByMac.set(link.address.toLowerCase(), client.security);
+				clientByMac.set(link.address.toLowerCase(), client);
 		}
 
 		for (const station of stations) {
-			const info = securityByMac.get(station.mac.toLowerCase());
-			if (info)
-				station.security = info;
+			const client = clientByMac.get(station.mac.toLowerCase());
+			if (client?.security)
+				station.security = client.security;
+			if (client?.max_width)
+				station.max_width = client.max_width;
 		}
 
 		return stations;
+	},
+
+	/**
+	 * Query the hostapd status of this access point.
+	 *
+	 * @returns {Promise<null|Object>}
+	 * Returns the `get_status` reply of hostapd, or `null` where the network
+	 * is no access point or hostapd gives no status.
+	 */
+	getHostapdStatus() {
+		const ifname = this.getIfname();
+
+		if (!ifname || this.getMode() !== 'ap')
+			return Promise.resolve(null);
+
+		return L.resolveDefault(rpc.declare({
+			object: 'hostapd.%s'.format(ifname),
+			method: 'get_status'
+		})(), null);
 	},
 
 	/**
