@@ -356,6 +356,17 @@ var CBIWifiFrequencyValue = form.Value.extend({
 			const wifidevs = data[0];
 			const freqlist = data[1];
 
+			// MT7981 checks any block in the background, so wifi-scripts
+			// stages 100-128 there too; MT7986 checks only the 80 MHz
+			// block next to the one it serves on.
+			if (/\bMT7981\b/.test(wifidevs?.getI18n() ?? '')) {
+				const upper = [ 100, 104, 108, 112, 116, 120, 124, 128 ];
+
+				this.zeroWaitDfsChannels = Object.assign({}, this.zeroWaitDfsChannels);
+				for (let mode of [ 'VHT80', 'HE80', 'VHT160', 'HE160' ])
+					this.zeroWaitDfsChannels[mode] = [ ...this.zeroWaitDfsChannels[mode], ...upper ];
+			}
+
 			freqlist.forEach(freq => {
 				if (!freq.band)
 					return;
@@ -1098,8 +1109,8 @@ return view.extend({
 					o.depends({'_freq': '2g', '!contains': true});
 
 					o = ss.taboption('general', form.Flag, 'zero_wait_dfs', _('Enable zero-wait DFS'),
-						_('On supported MT7981/MT7986 radios, the AP starts immediately on channel 36 while channels 52–64 complete the DFS CAC in the background (6 minutes in ETSI countries), then switches to the selected channel. The country code must be set.') + '<br />' +
-						_('When enabled, automatic channel selection is not available and the operating frequency only offers the combinations that can be staged: channel 52, 56, 60 or 64 at 80 MHz and channels 36 to 64 at 160 MHz (the AP runs at 80 MHz on channel 36 until the CAC completes).'));
+						_('On supported MT7981/MT7986 radios, the AP starts immediately on channel 36 while the DFS channels of the selected block complete the CAC in the background, then switches to the selected channel. In ETSI countries the background CAC lasts 6 minutes, and 1 hour for channels 120–128 in the weather radar band. After a radar the AP returns to channel 36 and comes back once the 30-minute non-occupancy period and a new CAC have ended. The country code must be set.') + '<br />' +
+						_('When enabled, automatic channel selection is not available and the operating frequency only offers the combinations that can be staged: channel 52, 56, 60 or 64 at 80 MHz and channels 36 to 64 at 160 MHz; on MT7981 also channels 100 to 128 at 80 or 160 MHz. At 160 MHz the AP runs at 80 MHz until the whole block is available.'));
 					o.depends({'_freq': '5g', '!contains': true});
 					// Hide and drop the flag when the selected mode has no 80 or 160 MHz width.
 					o.checkDepends = function(section_id) {
