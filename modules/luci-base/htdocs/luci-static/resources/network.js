@@ -812,32 +812,44 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 
 		const checking_fallback = dfs.fallback_channel && dfs.background_cac_active &&
 			dfs.background_first_channel == dfs.fallback_channel;
+		const hours = (s) => _('%d h').format(Math.round(s / 3600));
+
+		if (dfs.hold_seconds_left)
+			return _('%d MHz paused after %d radars within %s, %s left; the access point stays at 80 MHz')
+				.format(dfs.staged_width, dfs.hold_radars, hours(dfs.hold_window),
+					(dfs.hold_seconds_left >= 3600) ? hours(dfs.hold_seconds_left)
+						: left(dfs.hold_seconds_left));
+
+		const radars = (msg) => (msg && dfs.radars)
+			? _('%s; %d of %d radars within %s before %d MHz pauses')
+				.format(msg, dfs.radars, dfs.hold_radars, hours(dfs.hold_window), dfs.staged_width)
+			: msg;
 
 		if (status.channel == dfs.staged_channel && status.chan_width >= dfs.staged_width) {
 			if (!dfs.fallback_channel)
-				return null;
+				return radars(null);
 
 			if (dfs.fallback_ready)
-				return _('After a radar: channel %d at %d MHz, radar check passed')
-					.format(dfs.fallback_channel, dfs.fallback_width);
+				return radars(_('After a radar: channel %d at %d MHz, radar check passed')
+					.format(dfs.fallback_channel, dfs.fallback_width));
 
 			if (checking_fallback)
-				return _('After a radar: channel 36 until the radar check of channels %d-%d ends, %s left')
+				return radars(_('After a radar: channel 36 until the radar check of channels %d-%d ends, %s left')
 					.format(dfs.background_first_channel, dfs.background_last_channel,
-						left(dfs.background_cac_seconds_left));
+						left(dfs.background_cac_seconds_left)));
 
-			return _('After a radar: channel 36 until channel %d has passed a radar check')
-				.format(dfs.fallback_channel);
+			return radars(_('After a radar: channel 36 until channel %d has passed a radar check')
+				.format(dfs.fallback_channel));
 		}
 
 		if (dfs.background_cac_active && !checking_fallback)
-			return _('%d MHz on channel %d after the radar check of channels %d-%d, %s left')
+			return radars(_('%d MHz on channel %d after the radar check of channels %d-%d, %s left')
 				.format(dfs.staged_width, dfs.staged_channel,
 					dfs.background_first_channel, dfs.background_last_channel,
-					left(dfs.background_cac_seconds_left));
+					left(dfs.background_cac_seconds_left)));
 
-		return _('%d MHz on channel %d once its channels are free of radar')
-			.format(dfs.staged_width, dfs.staged_channel);
+		return radars(_('%d MHz on channel %d once its channels are free of radar')
+			.format(dfs.staged_width, dfs.staged_channel));
 	},
 
 	/**

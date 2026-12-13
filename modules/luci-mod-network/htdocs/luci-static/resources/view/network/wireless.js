@@ -1152,6 +1152,24 @@ return view.extend({
 					o.default = 'lower';
 					o.depends({ 'zero_wait_dfs': '1', '_freq': /,5g,(100|104|108|112|116|120|124|128)$/ });
 
+					o = ss.taboption('general', form.Value, 'zero_wait_dfs_hold_radars', _('Pause 160 MHz after radars'),
+						_('Near a weather radar, the radar check of channels 116 to 128 and the access point at 160 MHz may meet radar again and again. After this many radars there within the hours below, the access point stays at 80 MHz on channels 100 to 112 for the pause below, then tries 160 MHz again. The pause only leaves channels unused: radar checks and non-occupancy periods stay as they are. 0 turns the pause off.'));
+					o.datatype = 'range(0,8)';
+					o.placeholder = '2';
+					o.depends({ 'zero_wait_dfs': '1', '_freq': /^(VHT|HE)160,5g,(100|104|108|112|116|120|124|128)$/ });
+
+					o = ss.taboption('general', form.Value, 'zero_wait_dfs_hold_window', _('Count radars over'),
+						_('Hours, 1 to 168.'));
+					o.datatype = 'range(1,168)';
+					o.placeholder = '6';
+					o.depends({ 'zero_wait_dfs': '1', '_freq': /^(VHT|HE)160,5g,(100|104|108|112|116|120|124|128)$/ });
+
+					o = ss.taboption('general', form.Value, 'zero_wait_dfs_hold_time', _('Pause'),
+						_('Hours at 80 MHz, 1 to 168.'));
+					o.datatype = 'range(1,168)';
+					o.placeholder = '24';
+					o.depends({ 'zero_wait_dfs': '1', '_freq': /^(VHT|HE)160,5g,(100|104|108|112|116|120|124|128)$/ });
+
 					o = ss.taboption('general', CBIWifiTxPowerValue, 'txpower', _('Maximum transmit power'), _('Specifies the maximum transmit power the wireless radio may use. Depending on regulatory requirements and wireless usage, the actual transmit power may be reduced by the driver.'));
 					o.wifiNetwork = radioNet;
 
