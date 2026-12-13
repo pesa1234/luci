@@ -1123,7 +1123,7 @@ return view.extend({
 					o.depends({'_freq': '2g', '!contains': true});
 
 					o = ss.taboption('general', form.Flag, 'zero_wait_dfs', _('Enable zero-wait DFS'),
-						_('On supported MT7981/MT7986 radios, the AP starts immediately on channel 36 while the DFS channels of the selected block complete the CAC in the background, then switches to the selected channel. In ETSI countries the background CAC lasts 6 minutes, and 1 hour for channels 120–128 in the weather radar band. After a radar the AP returns to channel 36 and comes back once the 30-minute non-occupancy period and a new CAC have ended. The country code must be set.') + '<br />' +
+						_('On supported MT7981/MT7986 radios, the AP starts immediately on channel 36 while the DFS channels of the selected block complete the CAC in the background, then switches to the selected channel. In ETSI countries the background CAC lasts 6 minutes, and 1 hour for channels 120–128 in the weather radar band. After a radar the AP returns to channel 36, or for channels 100 to 128 to the fallback chosen below, and comes back once the 30-minute non-occupancy period and a new CAC have ended. The country code must be set.') + '<br />' +
 						_('When enabled, automatic channel selection is not available and the operating frequency only offers the combinations that can be staged: channel 52, 56, 60 or 64 at 80 MHz and channels 36 to 64 at 160 MHz; on MT7981 also channels 100 to 128 at 80 or 160 MHz. At 160 MHz the AP runs at 80 MHz until the whole block is available.'));
 					o.depends({'_freq': '5g', '!contains': true});
 					// Hide and drop the flag when the selected mode has no 80 or 160 MHz width.
@@ -1144,6 +1144,13 @@ return view.extend({
 						if (node)
 							freq[0].toggleWifiBand(node);
 					};
+
+					o = ss.taboption('general', form.ListValue, 'zero_wait_dfs_fallback', _('After a radar'),
+						_('Where the access point of channels 100 to 128 goes when a radar is detected there. Channel 36 needs no radar check, but it may overlap another access point on channels 36 to 64. Channel 132 lies above the block and outside the weather radar band: the background chain checks it in advance, and the access point goes there only once the check has passed, otherwise to channel 36. Channel 132 runs at 80 MHz where the country allows channels 132 to 144 at one power, otherwise at 40 MHz, as in ETSI countries, where channel 144 reaches into a band with a lower power limit.'));
+					o.value('lower', _('Channel 36'));
+					o.value('upper', _('Channel 132, once checked'));
+					o.default = 'lower';
+					o.depends({ 'zero_wait_dfs': '1', '_freq': /,5g,(100|104|108|112|116|120|124|128)$/ });
 
 					o = ss.taboption('general', CBIWifiTxPowerValue, 'txpower', _('Maximum transmit power'), _('Specifies the maximum transmit power the wireless radio may use. Depending on regulatory requirements and wireless usage, the actual transmit power may be reduced by the driver.'));
 					o.wifiNetwork = radioNet;
