@@ -113,6 +113,8 @@ return baseclass.extend({
 		let coco = null;
 		let noise = null;
 		let tx_power = null;
+		let width = null;
+		let dfs = null;
 		const badges = [];
 
 		for (let i = 0; i < networks.length; i++) {
@@ -171,6 +173,10 @@ return baseclass.extend({
 			rate = (rate != null) ? rate : net.getBitRate();
 			noise = (noise != null) ? noise : net.getNoise();
 			tx_power = (tx_power != null) ? tx_power : net.getTXPower();
+			if (net.hostapd_status) {
+				width = width ?? net.hostapd_status.chan_width;
+				dfs = dfs ?? network.formatWifiDFSState(net.hostapd_status);
+			}
 		}
 
 		return E('div', { class: 'ifacebox' }, [
@@ -181,6 +187,8 @@ return baseclass.extend({
 					_('Type'), radio.getI18n().replace(/^Generic | Wireless Controller .+$/g, ''),
 					_('Bitrate'), rate ? '%d %s'.format(rate, _('Mbit/s')) : null,
 					_('Channel'), chan ? '%d (%.3f %s)'.format(chan, freq, _('GHz')) : null,
+					_('Width'), width ? '%d %s'.format(width, _('MHz')) : null,
+					_('DFS'), dfs,
 					_('Country Code'), coco ? '%s'.format(coco) : null,
 					_('Noise'), noise ? '%.2f %s'.format(noise, _('dBm')) : null,
 					_('TX Power'), tx_power ? '%.2f %s'.format(tx_power, _('dBm')): null,
@@ -209,6 +217,10 @@ return baseclass.extend({
 			for (let i = 0; i < radios_networks_hints.length; i++) {
 				tasks.push(L.resolveDefault(radios_networks_hints[i].getAssocListWithSecurity(), []).then(L.bind((net, list) => {
 					net.assoclist = list.sort((a, b) => a.mac.localeCompare(b.mac));
+				}, this, radios_networks_hints[i])));
+
+				tasks.push(radios_networks_hints[i].getHostapdStatus().then(L.bind((net, status) => {
+					net.hostapd_status = status;
 				}, this, radios_networks_hints[i])));
 
 				if (hasWPS && uci.get('wireless', radios_networks_hints[i].sid, 'wps_pushbutton') == '1') {
@@ -258,6 +270,8 @@ return baseclass.extend({
 		for (let i = 0; i < networks.length; i++) {
 			const macfilter = uci.get('wireless', networks[i].sid, 'macfilter');
 			const maclist = {};
+			const ap_width = Math.max(networks[i].hostapd_status?.chan_width ?? 0,
+				networks[i].hostapd_status?.dfs?.staged_width ?? 0);
 
 			if (macfilter != null && macfilter != 'disable') {
 				networks[i].maclist = L.toArray(uci.get('wireless', networks[i].sid, 'maclist'));
@@ -341,8 +355,11 @@ return baseclass.extend({
 					E('span', {}, [
 						E('span', this.wifirate(bss.rx)),
 						E('br'),
-						E('span', this.wifirate(bss.tx))
-					])
+						E('span', this.wifirate(bss.tx)),
+						(bss.max_width < ap_width) ? E('br') : null,
+						(bss.max_width < ap_width)
+							? E('small', _('Client supports up to %d MHz').format(bss.max_width)) : null
+					].filter(Boolean))
 				];
 
 				if (bss.vlan) {
