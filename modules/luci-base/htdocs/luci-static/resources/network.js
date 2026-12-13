@@ -842,7 +842,12 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 				.format(dfs.fallback_channel));
 		}
 
-		if (dfs.background_cac_active && !checking_fallback)
+		if (checking_fallback)
+			return radars(_('Radar check of fallback channels %d-%d, %s left; %d MHz on channel %d comes after it')
+				.format(dfs.background_first_channel, dfs.background_last_channel,
+					left(dfs.background_cac_seconds_left), dfs.staged_width, dfs.staged_channel));
+
+		if (dfs.background_cac_active)
 			return radars(_('%d MHz on channel %d after the radar check of channels %d-%d, %s left')
 				.format(dfs.staged_width, dfs.staged_channel,
 					dfs.background_first_channel, dfs.background_last_channel,
