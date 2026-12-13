@@ -57,19 +57,6 @@
 			"path": "advanced/packet_steering"
 		}
 	},
-	"admin/advanced/hqos": {
-		"title": "HQoS",
-		"order": 6,
-		"action": {
-			"type": "view",
-			"path": "advanced/hqos"
-		},
-		"depends": {
-			"fs": {
-				"/sbin/mtkhnat": "executable"
-			}
-		}
-	},
 	"admin/advanced/cake": {
 		"title": "CAKE Settings",
 		"order": 7,

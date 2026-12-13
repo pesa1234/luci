@@ -20,18 +20,17 @@
 				"file": [ "read" ],
 				"luci": [ "getConntrackHelpers", "getWED" ]
 			},
-			"uci": [ "advanced", "firewall", "mtkhnat", "sqm" ]
+			"uci": [ "advanced", "firewall", "sqm" ]
 		},
 		"write": {
 			"file": {
-				"/etc/init.d/advanced_setup *": [ "exec" ],
-				"/sbin/mtkhnat": [ "exec" ]
+				"/etc/init.d/advanced_setup *": [ "exec" ]
 			},
 			"ubus": {
 				"file": [ "write", "exec" ],
 				"system": [ "reboot" ]
 			},
-			"uci": [ "advanced", "mtkhnat" ]
+			"uci": [ "advanced" ]
 		}
   }
 }
