@@ -123,19 +123,28 @@ function render_network_badge(radioNet) {
 function render_radio_status(radioDev, wifiNets) {
 	const name = radioDev.getI18n().replace(/ Wireless Controller .+$/, '');
 	const node = E('div', [ E('big', {}, E('strong', {}, name)), E('div') ]);
-	let channel, frequency, bitrate;
+	let channel, frequency, bitrate, width, dfs;
 
 	wifiNets.forEach(wifiNet => {
 		channel   = channel   ?? wifiNet.getChannel();
 		frequency = frequency ?? wifiNet.getFrequency();
 		bitrate   = bitrate   ?? wifiNet.getBitRate();
+		if (wifiNet.hostapd_status) {
+			width = width ?? wifiNet.hostapd_status.chan_width;
+			dfs   = dfs   ?? network.formatWifiDFSState(wifiNet.hostapd_status);
+		}
 	});
 
-	if (radioDev.isUp())
+	if (radioDev.isUp()) {
 		L.itemlist(node.lastElementChild, [
 			_('Channel'), `${channel || '?'} (${frequency || '?'} ${_('GHz')})`,
+			_('Width'), width ? `${width} ${_('MHz')}` : null,
 			_('Bitrate'), `${bitrate || '?'} ${_('Mbit/s')}`
 		], ' | ');
+
+		if (dfs)
+			node.appendChild(E('div', {}, E('small', {}, [ E('strong', {}, `${_('DFS')}: `), dfs ])));
+	}
 	else
 		node.lastElementChild.appendChild(E('em', _('Device is not active')));
 
@@ -801,6 +810,8 @@ return view.extend({
 
 		radios.forEach(zone => {
 			const bss = zone;
+			const ap_width = Math.max(bss.network.hostapd_status?.chan_width ?? 0,
+				bss.network.hostapd_status?.dfs?.staged_width ?? 0);
 			const name = hosts.getHostnameByMACAddr(bss.mac);
 			const ipv4 = hosts.getIPAddrByMACAddr(bss.mac);
 			const ipv6 = hosts.getIP6AddrByMACAddr(bss.mac);
@@ -840,8 +851,11 @@ return view.extend({
 				E('span', {}, [
 					E('span', format_wifirate(bss.rx)),
 					E('br'),
-					E('span', format_wifirate(bss.tx))
-				])
+					E('span', format_wifirate(bss.tx)),
+					(bss.max_width < ap_width) ? E('br') : null,
+					(bss.max_width < ap_width)
+						? E('small', _('Client supports up to %d MHz').format(bss.max_width)) : null
+				].filter(Boolean))
 			];
 
 			if (bss.vlan) {
@@ -2758,6 +2772,11 @@ return view.extend({
 
 							return hosts_radios;
 						});
+					}, network))
+					.then(L.bind(function(hosts_radios_wifis) {
+						return Promise.all(hosts_radios_wifis[2].map(net =>
+							net.getHostapdStatus().then(status => { net.hostapd_status = status; })
+						)).then(() => hosts_radios_wifis);
 					}, network))
 					.then(L.bind(function(hosts_radios_wifis) {
 						const tasks = [];

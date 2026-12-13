@@ -14,7 +14,7 @@
 			},
 			"ubus": {
 				"file": [ "exec" ],
-				"hostapd.*": [ "get_clients" ],
+				"hostapd.*": [ "get_clients", "get_status" ],
 				"iwinfo": [ "assoclist", "countrylist", "freqlist", "txpowerlist" ],
 				"luci": [ "getSwconfigFeatures", "getSwconfigPortState" ],
 				"network.device": [ "status" ]
