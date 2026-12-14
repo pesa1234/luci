@@ -82,17 +82,8 @@ function calculateNetwork(addr, mask) {
 	];
 }
 
-function generateDnsmasqInstanceEntry(d) {
-	const idx = d['.index'], name = d['.name'], anon = d['.anonymous'];
-	const label = anon ? `dnsmasq[${idx}]` : name;
-	const parts = [`${idx} (${_('Name')}: ${label}`];
-	if (d.domain) parts.push(`${_('Domain')}: ${d.domain}`);
-	if (d.local) parts.push(`${_('Local')}: ${d.local}`);
-	return [name, parts.join(', ') + ')'];
-}
-
 function getDHCPPools() {
-	return uci.load('dhcp').then(function() {
+	return Promise.all([ uci.load('dhcp'), uci.load('network') ]).then(function() {
 		const tasks = [], pools = [];
 
 		for (const section of uci.sections('dhcp', 'dhcp')) {
@@ -100,11 +91,21 @@ function getDHCPPools() {
 				continue;
 
 			tasks.push(network.getNetwork(section.interface).then(L.bind(function(section_id, net) {
-				const cidr = net ? (net.getIPAddrs()[0] || '').split('/') : null;
+				/* fall back to the configured address if the interface is down */
+				let addr = net ? net.getIPAddrs()[0] : null;
 
-				if (cidr && cidr.length == 2) {
-					const net_mask = calculateNetwork(cidr[0], cidr[1]);
+				if (net && !addr) {
+					const ipaddr = L.toArray(uci.get('network', net.getName(), 'ipaddr'))[0];
+					const netmask = uci.get('network', net.getName(), 'netmask');
 
+					if (ipaddr)
+						addr = ipaddr.indexOf('/') > -1 ? ipaddr : (netmask ? '%s/%s'.format(ipaddr, netmask) : null);
+				}
+
+				const cidr = addr ? addr.split('/') : null;
+				const net_mask = cidr?.length === 2 ? calculateNetwork(cidr[0], cidr[1]) : null;
+
+				if (net_mask) {
 					pools.push({
 						section_id: section_id,
 						network: net_mask[0],
@@ -264,7 +265,9 @@ return view.extend({
 		if (L.hasSystemFeature('odhcpd'))
 			this.add_odhcpd_cfg(m);
 
-		return m.render().then(function(mapEl) {
+		return m.render().then(mapEl => {
+			this.openStaticLeaseFromURL(mapEl);
+
 			poll.add(function() {
 				return dhcptools.getLeases().then(function(leaseinfo) {
 					const leases4 = leaseinfo.dhcp_leases4;
@@ -292,6 +295,23 @@ return view.extend({
 
 			return mapEl;
 		});
+	},
+
+	/* "#host=<section>" (e.g. from the status page) opens that static lease */
+	openStaticLeaseFromURL(mapEl) {
+		const match = /^#host=([A-Za-z0-9_]+)$/.exec(location.hash);
+
+		if (!match)
+			return;
+
+		/* don't reopen it when the page is reloaded */
+		history.replaceState(null, '', location.pathname + location.search);
+
+		if (uci.get('dhcp', match[1])?.['.type'] != 'host')
+			return;
+
+		mapEl.querySelector('.cbi-tabmenu > [data-tab="__leases__"] > a')?.click();
+		requestAnimationFrame(() => this.staticLeases.renderMoreOptionsModal(match[1]));
 	},
 
 	add_dnsmasq_cfg(m, networks, devices, services) {
@@ -580,10 +600,10 @@ return view.extend({
 				_('Dnsmasq instance to which this boot section is bound. If unspecified, the section is valid for all dnsmasq instances.'));
 			so.optional = true;
 
-			Object.values(L.uci.sections('dhcp', 'dnsmasq')).forEach(function(val, index) {
-				const [name, display_str] = generateDnsmasqInstanceEntry(val);
+			for (const instance of uci.sections('dhcp', 'dnsmasq')) {
+				const [name, display_str] = dhcptools.generateDnsmasqInstanceEntry(instance);
 				so.value(name, display_str);
-			});
+			}
 		}
 		// End pxe_tftp
 
@@ -911,6 +931,7 @@ return view.extend({
 		ss.nodescriptions = true;
 		ss.max_cols = 8;
 		ss.modaltitle = _('Edit static lease');
+		this.staticLeases = ss;
 
 		so = ss.option(form.Value, 'name',
 			_('Hostname'),
@@ -1079,10 +1100,10 @@ return view.extend({
 				_('Instance'),
 				_('Dnsmasq instance to which this DHCP host section is bound. If unspecified, the section is valid for all dnsmasq instances.'));
 			so.optional = true;
-			Object.values(L.uci.sections('dhcp', 'dnsmasq')).forEach(function(val, index) {
-				const [name, display_str] = generateDnsmasqInstanceEntry(val);
+			for (const instance of uci.sections('dhcp', 'dnsmasq')) {
+				const [name, display_str] = dhcptools.generateDnsmasqInstanceEntry(instance);
 				so.value(name, display_str);
-			});
+			}
 			// Without DHCP, dnsmasq only uses the lease for its DNS entry
 			if (!dnsmasq_dhcp) {
 				so.depends('dns', '1');

@@ -1,8 +1,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"PO-Revision-Date: 2026-12-08 14:22+0000\n"
-"Last-Translator: apemay <apemay@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-11 21:54+0000\n"
+"Last-Translator: Franco Castillo "
+"<castillofrancodamian@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationssnmpd/es/>\n"
 "Language: es\n"
@@ -10,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:268
 msgid "A group maps com2sec names to access names"
@@ -92,7 +93,7 @@ msgstr "Tipo de autenticación"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:836
 msgid "Communities for any hosts"
-msgstr "Comunidades para cualquier anfitrión"
+msgstr "Comunidades para cualquier host"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:840
 msgid "Communities via IP-Address range"
@@ -100,7 +101,7 @@ msgstr "Comunidades mediante intervalo de direcciones IP"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:838
 msgid "Communities via hostname"
-msgstr "Comunidades mediante nombre de anfitrión"
+msgstr "Comunidades mediante nombre de host"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:252
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:580
@@ -144,7 +145,7 @@ msgstr "Definir el nombre de usuario"
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/download.js:73
 #: applications/luci-app-snmpd/root/usr/share/luci/menu.d/luci-app-snmpd.json:28
 msgid "Download"
-msgstr "Descarga"
+msgstr "Descargar"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/download.js:66
 msgid "Download Area"
@@ -232,42 +233,42 @@ msgstr "Grupo"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:655
 msgid "Here you can configure Logging settings"
-msgstr "Aquí puedes configurar los ajustes de registro"
+msgstr "Aquí puede configurar los ajustes de registro"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:511
 msgid "Here you can configure SNMPv3 settings"
-msgstr "Aquí puedes configurar los ajustes de SNMPv3"
+msgstr "Aquí puede configurar los ajustes de SNMPv3"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:716
 msgid ""
 "Here you can configure SNMPv3 users which are accepted by the trap receiver"
 msgstr ""
-"Aquí puedes configurar los usuarios de SNMPv3 que acepta el receptor de "
+"Aquí puede configurar los usuarios de SNMPv3 que acepta el receptor de "
 "capturas"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:289
 msgid "Here you can configure access options"
-msgstr "Aquí puedes configurar las opciones de acceso"
+msgstr "Aquí puede configurar las opciones de acceso"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:56
 msgid "Here you can configure agent settings"
-msgstr "Aquí puedes configurar los ajustes del agente"
+msgstr "Aquí puede configurar los ajustes del agente"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:235
 msgid "Here you can configure com2sec options"
-msgstr "Aquí puedes configurar las opciones de com2sec"
+msgstr "Aquí puede configurar las opciones de com2sec"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:259
 msgid "Here you can configure group options"
-msgstr "Aquí puedes configurar las opciones de grupo"
+msgstr "Aquí puede configurar las opciones de grupo"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:768
 msgid "Here you can configure logging of received notifications"
-msgstr "Aquí puedes configurar el registro de las notificaciones recibidas"
+msgstr "Aquí puede configurar el registro de las notificaciones recibidas"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:188
 msgid "Here you can configure system settings"
-msgstr "Aquí puedes configurar los ajustes del sistema"
+msgstr "Aquí puede configurar los ajustes del sistema"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:283
 msgid "Here you define which secname is mapped to the group"
@@ -275,11 +276,11 @@ msgstr "Aquí defines qué nombre de seguridad se asigna al grupo"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:609
 msgid "Host"
-msgstr "Anfitrión"
+msgstr "Host"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:610
 msgid "Hostname or IP address of the trap receiver"
-msgstr "Nombre de anfitrión o dirección IP del receptor de capturas"
+msgstr "Nombre de host o dirección IP del receptor de capturas"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:67
 msgid "IP version"
@@ -360,7 +361,7 @@ msgstr "Restricción de OID"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:821
 msgid "On this page you may configure SNMP settings"
-msgstr "En esta página puedes configurar los ajustes de SNMP"
+msgstr "En esta página puede configurar los ajustes de SNMP"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:68
 msgid "Only IPv4"
@@ -529,7 +530,7 @@ msgstr "Origen"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:249
 msgid "Source describes a host or network"
-msgstr "El origen describe un anfitrión o una red"
+msgstr "El origen describe un host o una red"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:327
 msgid "Specification how context of requests is matched to context"
@@ -596,7 +597,7 @@ msgstr "Capturas mediante SNMPv3"
 msgid "Trusted source for SNMP read community access (hostname or IP)"
 msgstr ""
 "Origen de confianza para el acceso a la comunidad de lectura SNMP (nombre de "
-"anfitrión o IP)"
+"host o IP)"
 
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:587
 msgid "Type"
@@ -650,77 +651,3 @@ msgstr "con autenticación, pero sin privacidad (authNoPriv)"
 #: applications/luci-app-snmpd/htdocs/luci-static/resources/view/snmpd/snmpd.js:446
 msgid "without authentication and privacy (noAuthNoPriv)"
 msgstr "sin autenticación ni privacidad (noAuthNoPriv)"
-
-#~ msgid "SNMPv3 authentication passphrase"
-#~ msgstr "Frase de contraseña de autenticación SNMPv3"
-
-#~ msgid "SNMPv3 authentication type"
-#~ msgstr "Tipo de autenticación SNMPv3"
-
-#~ msgid "SNMPv3 encryption passphrase"
-#~ msgstr "Frase de contraseña de cifrado SNMPv3"
-
-#~ msgid "SNMPv3 encryption type"
-#~ msgstr "Tipo de cifrado SNMPv3"
-
-#~ msgid "Set username to access SNMP"
-#~ msgstr "Establecer nombre de usuario para acceder a SNMP"
-
-#~ msgid "none"
-#~ msgstr "ninguno"
-
-#~ msgid "Agent settings"
-#~ msgstr "Configuración del agente"
-
-#~ msgid "AgentX settings"
-#~ msgstr "Configuración de AgentX"
-
-#~ msgid "Delete this section to disable AgentX"
-#~ msgstr "Elimine esta sección para desactivar AgentX"
-
-#~ msgid "Eg: UDP:161, or UDP:10.5.4.3:161 to only listen on a given interface"
-#~ msgstr ""
-#~ "P. e.: UDP:161 o UDP:10.5.4.3:161 para escuchar solo en una interfaz "
-#~ "determinada"
-
-#~ msgid "Groups help define access methods"
-#~ msgstr "Los grupos ayudan a definir métodos de acceso"
-
-#~ msgid ""
-#~ "SNMPD is a master daemon/agent for SNMP, from the <a href='http://www.net-"
-#~ "snmp.org'>net-snmp project</a>. Note, OpenWrt has mostly complete UCI "
-#~ "support for snmpd, but this LuCI applet only covers a few of those "
-#~ "options. In particular, there is very little/no validation or help. See /"
-#~ "etc/config/snmpd for manual configuration."
-#~ msgstr ""
-#~ "SNMPD es un demonio/agente maestro para SNMP, del <a href='http://www.net-"
-#~ "snmp.org'>proyecto net-snmp</a>. Tenga en cuenta que OpenWrt tiene "
-#~ "soporte UCI prácticamente completo para snmpd, pero este subprograma LuCI "
-#~ "solo cubre algunas de esas opciones. En particular, hay muy poca o "
-#~ "ninguna validación o ayuda. Consulte /etc/config/snmpd para la "
-#~ "configuración manual."
-
-#~ msgid "System"
-#~ msgstr "Sistema"
-
-#~ msgid "The address the agent should allow AgentX connections to"
-#~ msgstr "La dirección a la que el agente debe permitir las conexiones AgentX"
-
-#~ msgid "The address the agent should listen on"
-#~ msgstr "La dirección en la que el agente debe escuchar"
-
-#~ msgid ""
-#~ "This is only necessary if you have subagents using the agentX socket "
-#~ "protocol. Eg: /var/run/agentx.sock"
-#~ msgstr ""
-#~ "Esto solo es necesario si tiene subagentes que utilizan el protocolo de "
-#~ "socket agentX. Por ejemplo: /var/run/agentx.sock"
-
-#~ msgid "Values used in the MIB2 System tree"
-#~ msgstr "Valores utilizados en el árbol del sistema MIB2"
-
-#~ msgid "com2sec security"
-#~ msgstr "seguridad com2sec"
-
-#~ msgid "net-snmp's SNMPD"
-#~ msgstr "SNMPD de net-snmp"

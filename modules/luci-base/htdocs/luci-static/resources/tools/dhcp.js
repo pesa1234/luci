@@ -16,6 +16,18 @@ const callDUIDHints = rpc.declare({
 	expect: { '': {} }
 });
 
+const callRemoveLease4 = rpc.declare({
+	object: 'dhcp',
+	method: 'remove_active_lease4',
+	params: [ 'interface', 'address', 'mac', 'reconf' ]
+});
+
+const callRemoveLease6 = rpc.declare({
+	object: 'dhcp',
+	method: 'remove_active_lease6',
+	params: [ 'interface', 'duid', 'type', 'iaid', 'reconf' ]
+});
+
 /* Return the daemon serving DHCPv4 ('dnsmasq' or 'odhcpd'), or null */
 function dhcpv4Server() {
 	if (L.hasSystemFeature('odhcpd') && uci.get('dhcp', 'odhcpd', 'maindhcp') == '1')
@@ -165,6 +177,16 @@ return baseclass.extend({
 			(section.dhcpv6 == 'hybrid' && section.master != '1'));
 	},
 
+	/* Return the [name, label] pair for a dnsmasq instance selector */
+	generateDnsmasqInstanceEntry(d) {
+		const idx = d['.index'], name = d['.name'], anon = d['.anonymous'];
+		const label = anon ? `dnsmasq[${idx}]` : name;
+		const parts = [`${idx} (${_('Name')}: ${label}`];
+		if (d.domain) parts.push(`${_('Domain')}: ${d.domain}`);
+		if (d.local) parts.push(`${_('Local')}: ${d.local}`);
+		return [name, parts.join(', ') + ')'];
+	},
+
 	/* Return the active leases as { dhcp_leases4: [...], dhcp_leases6: [...] } */
 	getLeases() {
 		return callLeases().then(reply => ({
@@ -176,6 +198,18 @@ return baseclass.extend({
 	/* Return the known DHCPv6 clients by '<duid>[%<iaid>]', with their hostname, macaddr and ip6addrs */
 	getDUIDHints() {
 		return callDUIDHints();
+	},
+
+	/*
+	 * Remove an odhcpd lease of getLeases(); with reconf, a client which supports it is asked
+	 * to renew first and the lease goes when it does (or doesn't react)
+	 */
+	removeLease(lease, reconf) {
+		if (lease.ip6addr)
+			return callRemoveLease6(lease.interface, lease.duid, lease.type,
+				lease.iaid ? parseInt(lease.iaid, 16) : undefined, reconf);
+
+		return callRemoveLease4(lease.interface, lease.ipaddr, lease.macaddr, reconf);
 	},
 
 	/* Return the DUID and IAID of a '<duid>[%<iaid>]' value, see parseDUIDIAID() above */
@@ -196,6 +230,21 @@ return baseclass.extend({
 	/* Return whether a static lease (host section) lists the DUID of a DHCPv6 lease */
 	hasStaticLease6(lease) {
 		return uci.sections('dhcp', 'host').some(host => hostHasDUID(host, lease));
+	},
+
+	/*
+	 * Return the host section odhcpd reports for a static lease, or null. Anonymous section
+	 * names depend on their position, so until odhcpd has reloaded a changed config the name
+	 * can refer to another section: only return it if the section matches the lease.
+	 */
+	staticLeaseSection(lease) {
+		const sid = lease.uci_section;
+		const host = sid ? uci.get('dhcp', sid) : null;
+
+		if (host?.['.type'] != 'host')
+			return null;
+
+		return (hostHasMAC(host, lease) || hostHasDUID(host, lease)) ? sid : null;
 	},
 
 	/* Return a DHCPv4 lease table with its header row; extra are the headers of the caller's own columns */

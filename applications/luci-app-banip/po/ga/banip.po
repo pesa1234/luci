@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-25 15:53+0000\n"
+"PO-Revision-Date: 2026-12-11 21:54+0000\n"
 "Last-Translator: Aindriú Mac Giolla Eoin "
 "<aindriu80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Irish <https://hosted.weblate.org/projects/openwrt/"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :(n>"
 "6 && n<11) ? 3 : 4;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:941
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1011
@@ -50,7 +50,7 @@ msgstr "- Roghnú Socraigh -"
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1126
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1150
 msgid "-- default --"
-msgstr "-- réamhshocraithe --"
+msgstr "-- réamhshocrú --"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/feeds.js:271
 msgid "<IP-Address>"
@@ -123,7 +123,7 @@ msgstr "Ceadaigh VLAN ar aghaidh"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1086
 msgid "Allowlist Feed URLs"
-msgstr "URLanna Beatha Liosta Ceadaithe"
+msgstr "URLanna Fotha Liosta Ceadaithe"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1163
 msgid "Allowlist Only"
@@ -248,6 +248,9 @@ msgid ""
 "pass before the threshold applies, the limit is shared across all matching "
 "WAN traffic."
 msgstr ""
+"Méid an phléasctha i bpaicéid le haghaidh Thairseach ICMP. Ceadaítear "
+"borrtha gearra suas go dtí an méid seo sula dtagann an tairseach i bhfeidhm; "
+"tá an teorainn roinnte thar an trácht WAN comhoiriúnach ar fad."
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:717
 msgid ""
@@ -255,6 +258,9 @@ msgid ""
 "pass before the threshold applies, the limit is shared across all matching "
 "WAN traffic."
 msgstr ""
+"Méid an phléasctha i bpaicéid don tairseach SYN. Ceadaítear borrtha gearra "
+"suas go dtí an méid seo sula gcuirtear an tairseach i bhfeidhm; baineann an "
+"teorainn seo leis an trácht WAN comhfhreagrach ar fad."
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:745
 msgid ""
@@ -262,6 +268,9 @@ msgid ""
 "pass before the threshold applies, the limit is shared across all matching "
 "WAN traffic."
 msgstr ""
+"Méid an phléasctha i bpaicéid don tairseach UDP. Ceadaítear borraí gearra "
+"suas go dtí an méid seo sula gcuirtear an tairseach i bhfeidhm; baineann an "
+"teorainn seo leis an trácht WAN comhfhreagrach ar fad i gcoitinne."
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:918
 msgid "Burst size in packets for the shared NFT log limit."
@@ -520,7 +529,7 @@ msgstr "Am éaga do bhlocliosta uathoibríoch Socraigh baill."
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1083
 msgid "External Allowlist Feeds"
-msgstr "Fothaí Liosta Ceaduithe Seach"
+msgstr "Fothaí Liosta Ceadaithe Seachtracha"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1001
 msgid "External Blocklist Feeds"
@@ -588,7 +597,7 @@ msgstr "Tosaíocht is Airde"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:689
 msgid "ICMP Burst Limit"
-msgstr ""
+msgstr "Teorainn Phléasctha ICMP"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:675
 msgid "ICMP-Threshold"
@@ -668,7 +677,7 @@ msgstr "Comhéadain"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:1106
 msgid "Invalid URL format, only https URLs are allowed"
-msgstr ""
+msgstr "Formáid URL neamhbhailí; ní cheadaítear ach URLanna https"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/feeds.js:236
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:958
@@ -942,6 +951,9 @@ msgid ""
 "Personal auth-key for feeds with an '{authkey}' URL placeholder, e.g. the "
 "free abuse.ch key required by the 'urlhaus' and 'threatfox' feed."
 msgstr ""
+"Eochair fhíordheimhnithe phearsanta le haghaidh fothaí a bhfuil "
+"áitchoimeádán URL '{authkey}' acu; mar shampla, an eochair shaor ó abuse.ch "
+"a theastaíonn do na fothaí 'urlhaus' agus 'threatfox'."
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/setreport.js:321
 msgid "Port&#160;/&#160;Protocol"
@@ -1043,7 +1055,7 @@ msgstr "Faisnéis Rith"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:717
 msgid "SYN Burst Limit"
-msgstr ""
+msgstr "Teorainn Phléasc SYN"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:703
 msgid "SYN-Threshold"
@@ -1329,7 +1341,7 @@ msgstr "Moill Scorraitheoir"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:745
 msgid "UDP Burst Limit"
-msgstr ""
+msgstr "Teorainn Phléasctha UDP"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:731
 msgid "UDP-Threshold"
@@ -1442,7 +1454,7 @@ msgstr "liosta blocála"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:113
 msgid "burst"
-msgstr ""
+msgstr "pléasc"
 
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:861
 msgid "crit"
@@ -1569,216 +1581,3 @@ msgstr "udp-tuile"
 #: applications/luci-app-banip/htdocs/luci-static/resources/view/banip/overview.js:863
 msgid "warn"
 msgstr "rabhadh"
-
-#~ msgid "Invalid URL format"
-#~ msgstr "Formáid URL neamhbhailí"
-
-#~ msgid ""
-#~ "Personal auth-key for feeds with an '{authkey}' URL placeholder, e.g. the "
-#~ "free abuse.ch key required by the 'urlhaus' feed."
-#~ msgstr ""
-#~ "Eochair fhíordheimhnithe phearsanta le haghaidh fothaí a bhfuil "
-#~ "áitchoinneálaí URL '{authkey}' acu; mar shampla, an eochair shaor in "
-#~ "aisce ó abuse.ch a theastaíonn don fhotha 'urlhaus'."
-
-#~ msgid ""
-#~ "Deduplicate IP addresses across all active Sets and tidy up the local "
-#~ "blocklist."
-#~ msgstr ""
-#~ "Déan seoltaí IP a dhúbailt ar fud gach tacar gníomhach agus slachtaigh an "
-#~ "blocliosta áitiúil."
-
-#~ msgid "Feed Complete"
-#~ msgstr "Feed Críochnaithe"
-
-#~ msgid "Opt out specific feeds from the deduplication process."
-#~ msgstr "Díliostáil fothaí sonracha ón bpróiseas dídhúblála."
-
-#~ msgid "uplink IPv4"
-#~ msgstr "nasc suas IPv4"
-
-#~ msgid "uplink IPv6"
-#~ msgstr "nasc suas IPv6"
-
-#~ msgid "vlan-allow"
-#~ msgstr "vlan-ceadaigh"
-
-#~ msgid "vlan-block"
-#~ msgstr "bloc-vlan"
-
-#~ msgid "wan-dev"
-#~ msgstr "wan-dev"
-
-#~ msgid "wan-if"
-#~ msgstr "wan-if"
-
-#~ msgid ""
-#~ "Enable a GeoIP Map with suspicious Set elements. This requires external "
-#~ "requests to get the map tiles and geolocation data."
-#~ msgstr ""
-#~ "Cumasaigh Léarscáil GeoIP le heilimintí Set amhrasacha. Éilíonn sé seo "
-#~ "iarratais seachtracha chun na tíleanna léarscáile agus sonraí geolocation "
-#~ "a fháil."
-
-#~ msgid "Invalid input values, unable to save modifications."
-#~ msgstr "Luachanna ionchuir neamhbhailí, ní féidir na modhnuithe a shábháil."
-
-#~ msgid "Upload of the custom feed file failed."
-#~ msgstr "Theip ar uaslódáil an chomhaid beatha saincheaptha."
-
-#~ msgid "Active Devices"
-#~ msgstr "Feistí Gníomhacha"
-
-#~ msgid "Active Uplink"
-#~ msgstr "Uplink Gníomhach"
-
-#~ msgid "Element Count"
-#~ msgstr "Líon eilimintí"
-
-#~ msgid "Information"
-#~ msgstr "Faisnéis"
-
-#~ msgid "auto-added IPs to allowlist"
-#~ msgstr "IPanna uathoibríoch leis an liosta ceadaithe"
-
-#~ msgid "auto-added IPs to blocklist"
-#~ msgstr "IPanna uathoibríoch a chur leis an liosta bloc"
-
-#~ msgid "blocked bcp38 packets"
-#~ msgstr "paicéid bcp38 blocáilte"
-
-#~ msgid "blocked icmp-flood packets"
-#~ msgstr "pacáistí icmp-flood blocáilte"
-
-#~ msgid "blocked invalid ct packets"
-#~ msgstr "bac ar phacéid ct neamhbhailí"
-
-#~ msgid "blocked invalid tcp packets"
-#~ msgstr "pacáistí tcp neamhbhailí blocáilte"
-
-#~ msgid "blocked syn-flood packets"
-#~ msgstr "pacáistí syn-tuile blocáilte"
-
-#~ msgid "blocked udp-flood packets"
-#~ msgstr "pacáistí udp-tuile blocáilte"
-
-#~ msgid "Regular expressions to detect suspicious IPs in the system log."
-#~ msgstr "Sloinn rialta chun IPanna amhrasacha a bhrath i loga an chórais."
-
-#~ msgid ""
-#~ "Override the pre-configured download options for the selected download "
-#~ "utility."
-#~ msgstr ""
-#~ "Sáraigh na roghanna íoslódála réamhchumraithe don áirgiúlacht íoslódála "
-#~ "roghnaithe."
-
-#~ msgid "Enable nft counter for every Set element."
-#~ msgstr "Cumasaigh cuntar nft do gach eilimint Set."
-
-#~ msgid "Set Element Counter"
-#~ msgstr "Socraigh Eilimint Áiritheoir"
-
-#~ msgid ""
-#~ "Set the nft chain priority within the banIP table, lower values means "
-#~ "higher priority."
-#~ msgstr ""
-#~ "Socraigh tosaíocht an slabhra nft laistigh den tábla BanIP, ciallaíonn "
-#~ "luachanna níos ísle tosaíocht níos airde."
-
-#~ msgid "Set the nft policy for banIP-related Sets."
-#~ msgstr "Socraigh an beartas nft do Sraith a bhaineann le BanIP."
-
-#~ msgid "<IP-Address><CSV-Seperator>"
-#~ msgstr "<Seoladh-IP><Deighilteoir-CSV>"
-
-#~ msgid "nginx suspicious IP"
-#~ msgstr "nginx IP amhrasach"
-
-#~ msgid "<IP-Address> <Netmask>"
-#~ msgstr "<Seoladh IP> <Masc Líonra>"
-
-#~ msgid "Invalid expiry format"
-#~ msgstr "Formáid éaga neamhbhailí"
-
-#~ msgid ""
-#~ "To enable email notifications, set up the 'msmtp' package and specify a "
-#~ "vaild E-Mail receiver address."
-#~ msgstr ""
-#~ "Chun fógraí ríomhphoist a chumasú, cuir an pacáiste 'msmtp' ar bun agus "
-#~ "sonraigh seoladh glacadóra ríomhphoist vaild."
-
-#~ msgid "Unable to parse the runtime information!"
-#~ msgstr "Ní féidir an fhaisnéis rith-ama a pharsáil!"
-
-#~ msgid ""
-#~ "Configuration of the banIP package to ban incoming and outgoing IPs via "
-#~ "named nftables Sets. For further information please check the <a "
-#~ "style=\"color:#37c;font-weight:bold;\" href=\"https://github.com/openwrt/"
-#~ "packages/blob/master/net/banip/files/README.md\" target=\"_blank\" "
-#~ "rel=\"noreferrer noopener\" >online documentation</a>"
-#~ msgstr ""
-#~ "Cumraíocht an phacáiste banIP chun IPanna isteach agus amach a thoirmeasc "
-#~ "trí Thacair nftables ainmnithe. Le haghaidh tuilleadh eolais seiceáil an "
-#~ "<a style=\"color:#37c;font-weight:trom;\" href=\"https://github.com/"
-#~ "openwrt/packages/blob/master/net/banip/files/README.md\" "
-#~ "target=\"_blank\" rel=\"noreferrer noopener\">doiciméid ar líne</a>"
-
-#~ msgid "<DATE><IPv4><SPACE>"
-#~ msgstr "<DATE><IPv4><SPACE>"
-
-#~ msgid "<IPv4>, csv"
-#~ msgstr "<IPv4>, csv"
-
-#~ msgid "<IPv4>, substring"
-#~ msgstr "<IPv4>, fotheaghrán"
-
-#~ msgid "<IPv4><END>"
-#~ msgstr "<IPv4><END>"
-
-#~ msgid "<IPv4><END>, nodups"
-#~ msgstr "<IPv4><END>, nodups"
-
-#~ msgid "<IPv4><SPACE>"
-#~ msgstr "<IPv4><SPACE>"
-
-#~ msgid "<IPv4><SPACE>, concatinated"
-#~ msgstr "<IPv4><SPACE>, comhtháite"
-
-#~ msgid "<IPv4><SPACE>NET"
-#~ msgstr "<IPv4><SPACE>NET"
-
-#~ msgid "<IPv4><SPACE>YOUR"
-#~ msgstr "<IPv4><SPACE>DO"
-
-#~ msgid "<IPv4>[<SPACE>|<HYPHEN>]"
-#~ msgstr "<IPv4>[<SPACE>|<HYPHEN>]"
-
-#~ msgid "<IPv6>, csv"
-#~ msgstr "<IPv6>, csv"
-
-#~ msgid "<IPv6><END>"
-#~ msgstr "<IPv6><END>"
-
-#~ msgid "<IPv6><SPACE>"
-#~ msgstr "<IPv6><SPACE>"
-
-#~ msgid "Rulev4"
-#~ msgstr "Rule4"
-
-#~ msgid "Rulev6"
-#~ msgstr "Rule6"
-
-#~ msgid "logread not found on system."
-#~ msgstr "Níor aimsíodh an léamh loga ar an gcóras."
-
-#~ msgid "banIP Log"
-#~ msgstr "Logáil IP toirmiscthe"
-
-#~ msgid "banIP firewall Log"
-#~ msgstr "Logáil balla dóiteáin banIP"
-
-#~ msgid "GeoIP Map is not enabled!"
-#~ msgstr "Níl Léarscáil GeoIP cumasaithe!"
-
-#~ msgid "Unable to parse the report file!"
-#~ msgstr "Ní féidir an comhad tuarascála a pháirseáil!"

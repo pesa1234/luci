@@ -1,7 +1,8 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-09-02 17:27+0000\n"
-"Last-Translator: Aindriú Mac Giolla Eoin <aindriu80@gmail.com>\n"
+"PO-Revision-Date: 2026-12-11 21:54+0000\n"
+"Last-Translator: Aindriú Mac Giolla Eoin "
+"<aindriu80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Irish <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationspbr/ga/>\n"
 "Language: ga\n"
@@ -9,7 +10,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :(n>"
 "6 && n<11) ? 3 : 4;\n"
-"X-Generator: Weblate 2026.9.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:311
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:452
@@ -28,7 +29,7 @@ msgstr ""
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:385
 msgid "(unsupported)"
-msgstr ""
+msgstr "(gan tacaíocht)"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/status/include/72_pbr.js:27
 msgid "Active"
@@ -41,7 +42,7 @@ msgstr "Cumraíocht Casta"
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:403
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:420
 msgid "All Protocols"
-msgstr ""
+msgstr "Na Prótacail Uile"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:154
 msgid ""
@@ -120,11 +121,11 @@ msgstr "Comhéadan Réamhshocraithe ICMP"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:200
 msgid "Default Uplink Interface (IPv4)"
-msgstr ""
+msgstr "Comhéadan Uasnaisc Réamhshocraithe (IPv4)"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:222
 msgid "Default Uplink Interface (IPv6)"
-msgstr ""
+msgstr "Comhéadan Uasnaisc Réamhshocraithe (IPv6)"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:520
 msgid "Default fw4 chain '%s' is missing"
@@ -243,12 +244,18 @@ msgid ""
 "Force the default IPv4 uplink interface used by the service. Select from the "
 "list of known interfaces or enter a custom interface name."
 msgstr ""
+"Cuir iachall ar an gcomhéadan uasnaisc IPv4 réamhshocraithe a úsáideann an "
+"tseirbhís. Roghnaigh ón liosta de chomhéadain aitheanta nó cuir isteach ainm "
+"comhéadain saincheaptha."
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:223
 msgid ""
 "Force the default IPv6 uplink interface used by the service. Select from the "
 "list of known interfaces or enter a custom interface name."
 msgstr ""
+"Cuir iachall ar an gcomhéadan uasnaisc IPv6 réamhshocraithe a úsáideann an "
+"tseirbhís. Roghnaigh ón liosta de chomhéadain aitheanta nó cuir isteach ainm "
+"comhéadain saincheaptha."
 
 #: applications/luci-app-pbr/root/usr/share/rpcd/acl.d/luci-app-pbr.json:3
 msgid "Grant UCI and file access for luci-app-pbr"
@@ -408,7 +415,7 @@ msgstr "Gan Athrú"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:495
 msgid "No IP rule priority left to allocate for '%s'"
-msgstr ""
+msgstr "Níl aon tosaíocht riail IP fágtha le sannadh do '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:254
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/status/include/72_pbr.js:43
@@ -449,6 +456,8 @@ msgstr ""
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:322
 msgid "Please unset 'dest_port' for policy '%s': it is ignored"
 msgstr ""
+"Bain an socrú 'dest_port' den pholasaí '%s', le do thoil: déantar neamhaird "
+"de"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:325
 msgid "Please unset 'proto' or set 'proto' to 'all' for policy '%s'"
@@ -457,6 +466,8 @@ msgstr "Dísocraigh 'proto' nó socraigh 'proto' go 'all' do pholasaí '%s'"
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:319
 msgid "Please unset 'src_port' for policy '%s': it produces an invalid rule"
 msgstr ""
+"Bain an socrú 'src_port' den pholasaí '%s', le do thoil: cruthaíonn sé riail "
+"neamhbhailí"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:291
 msgid "Policies"
@@ -467,22 +478,32 @@ msgid ""
 "Policy %s: 'proto' is ignored without a port, so every protocol is routed; "
 "set the port range to '0-65535' to match all of it"
 msgstr ""
+"Beartas %s: déantar neamhaird de 'proto' mura sonraítear port, rud a "
+"chiallaíonn go ndéantar gach prótacal a ródú; socraigh an raon port go "
+"'0-65535' chun iad uile a chuimsiú"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:316
 msgid ""
 "Policy %s: this protocol cannot be matched by a policy and is ignored; to "
 "route ICMP use the 'Default ICMP Interface' setting instead"
 msgstr ""
+"Beartas %s: ní féidir an prótacal seo a mheaitseáil le beartas agus déantar "
+"neamhaird de; chun trácht ICMP a ródú, bain úsáid as an socrú 'Comhéadan "
+"Réamhshocraithe ICMP' ina áit sin"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:476
 msgid ""
 "Policy %s: this protocol cannot match a port; unset the port, otherwise nft "
 "rejects the whole ruleset"
 msgstr ""
+"Beartas %s: ní féidir leis an bprótacal seo teacht le port; bain an port, nó "
+"diúltóidh nft don tacar rialacha ar fad"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:473
 msgid "Policy %s: unknown chain; use 'prerouting', 'forward' or 'output'"
 msgstr ""
+"Polasaí %s: slabhra anaithnid; bain úsáid as 'prerouting', 'forward' nó "
+"'output'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:450
 msgid "Policy '%s' has an unknown interface"
@@ -598,6 +619,9 @@ msgid ""
 "Running in dynamic routing tables mode. Consider installing netifd "
 "extensions or mwan4 for more efficient operation. See %sREADME%s."
 msgstr ""
+"Ag rith i mód táblaí ródaithe dinimiciúla. Smaoinigh ar shíneadh-chláir "
+"'netifd' nó 'mwan4' a shuiteáil chun oibriú níos éifeachtúla a bhaint amach. "
+"Féach %sREADME%s."
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:84
 msgid "See the %sREADME%s for details."
@@ -766,7 +790,7 @@ msgstr "Foirceannadh amach gan choinne nó seirbhíse: '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:373
 msgid "Unknown IPv4 gateway for '%s'"
-msgstr ""
+msgstr "Geata IPv4 anaithnid do '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:523
 msgid "Unknown IPv6 Link type for device '%s'"
@@ -774,7 +798,7 @@ msgstr "Cineál naisc IPv6 anaithnid le haghaidh gléas '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:376
 msgid "Unknown IPv6 gateway for '%s'"
-msgstr ""
+msgstr "Geata IPv6 anaithnid do '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:487
 msgid "Unknown entry in policy '%s'"
@@ -802,7 +826,7 @@ msgstr "Rabhadh anaithnid"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/pbr/status.js:517
 msgid "Unsafe nft command in custom user file '%s'"
-msgstr ""
+msgstr "Ordú 'nft' neamhshábháilte i gcomhad saincheaptha úsáideora '%s'"
 
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/pbr/overview.js:277
 msgid "Uplink IP Rules Priority"
@@ -877,134 +901,3 @@ msgstr "mód nft"
 #: applications/luci-app-pbr/htdocs/luci-static/resources/view/status/include/72_pbr.js:33
 msgid "unknown"
 msgstr "anaithnid"
-
-#~ msgid "%s binary cannot be found"
-#~ msgstr "Ní féidir %s dénártha a aimsiú"
-
-#~ msgid "AdGuardHome ipset"
-#~ msgstr "AdGuardHome Socruithe"
-
-#~ msgid "Add"
-#~ msgstr "Cuir leis"
-
-#~ msgid "Add Ignore Target"
-#~ msgstr "Cuir Neamhaird Target"
-
-#~ msgid ""
-#~ "Adds 'ignore' to the list of interfaces for policies. See the %sREADME%s "
-#~ "for details."
-#~ msgstr ""
-#~ "Cuireann sé 'neamhaird' leis an liosta comhéadain le haghaidh beartais. "
-#~ "Féach an %sReadMe%s le haghaidh sonraí."
-
-#~ msgid "Display these protocols in protocol column in Web UI."
-#~ msgstr "Taispeáin na prótacail seo i gcolún prótacal i gComhéadan Gréasáin."
-
-#~ msgid "Dnsmasq ipset"
-#~ msgstr "Dnsmasq Soccer"
-
-#~ msgid "Insert"
-#~ msgstr "Cuir isteach"
-
-#~ msgid "Please unset 'chain' or set 'chain' to 'PREROUTING' for policy '%s'"
-#~ msgstr ""
-#~ "Díshocraigh 'slabhra' le do thoil nó socraigh 'slabhra' go 'PREOUTING' le "
-#~ "haghaidh beartas '%s'"
-
-#~ msgid "Please unset 'src_addr', 'src_port' and 'dest_port' for policy '%s'"
-#~ msgstr ""
-#~ "Díshocraigh 'src_addr', 'src_port' agus 'dest_port' le haghaidh beartas "
-#~ "'%s'"
-
-#~ msgid ""
-#~ "Resolver set support (%s) requires ipset, but ipset binary cannot be found"
-#~ msgstr ""
-#~ "Tá ipset de dhíth ar thacaíocht set Resolver (%s), ach ní féidir dénártha "
-#~ "ipset a aimsiú"
-
-#~ msgid "Rule Create option"
-#~ msgstr "Riail Cruthaigh rogha"
-
-#~ msgid "Select Add for -A/add and Insert for -I/Insert."
-#~ msgstr ""
-#~ "Roghnaigh Cuir le haghaidh -A/Add agus Cuir isteach le haghaidh -I/"
-#~ "Ionsáigh."
-
-#~ msgid "Supported Protocols"
-#~ msgstr "Prótacail Tacaithe"
-
-#~ msgid "The ipset name '%s' is longer than allowed 31 characters"
-#~ msgstr ""
-#~ "Tá an t-ainm ipset '%s' níos faide ná mar a cheadaítear 31 carachtar"
-
-#~ msgid "Unknown Gateway for device '%s'"
-#~ msgstr "Geata anaithnid don ghléas '%s'"
-
-#~ msgid "Web UI Configuration"
-#~ msgstr "Cumraíocht UI Gréasáin"
-
-#~ msgid "iptables mode"
-#~ msgstr "modh iptables"
-
-#~ msgid ""
-#~ "Allows to specify the list of interface names (in lower case) to be "
-#~ "explicitly supported by the service. Can be useful if your OpenVPN "
-#~ "tunnels have dev option other than tun* or tap* or specific use cases of "
-#~ "WireGuard servers. See the %sREADME%s for details."
-#~ msgstr ""
-#~ "Ligeann sé seo liosta na n-ainmneacha comhéadain a shonrú (i gcás "
-#~ "íochtair) le tacaíocht shainráite ón tseirbhís. D’fhéadfadh sé a bheith "
-#~ "úsáideach má tá rogha forbartha ag do tholláin OpenVPN seachas tun* nó "
-#~ "tapáil* nó cásanna úsáide sainiúla de fhreastalaithe WireGuard. Féach ar "
-#~ "%sREADME%s le haghaidh sonraí."
-
-#~ msgid ""
-#~ "Allows to specify the list of interface names (lower case) to be ignored "
-#~ "by the service. Can be useful for an OpenVPN server running on OpenWrt "
-#~ "device. WireGuard servers, which have a listen_port defined, are handled "
-#~ "automatically, do not add those here.See the %sREADME%s for details."
-#~ msgstr ""
-#~ "Ligeann sé seo liosta na n-ainmneacha comhéadan (cás íochtair) a shonrú "
-#~ "nach ndéanfaidh an tseirbhís neamhaird orthu. Is féidir leis a bheith "
-#~ "úsáideach do fhreastalaí OpenVPN a ritheann ar ghléas OpenWrt. "
-#~ "Láimhseáiltear freastalaithe WireGuard, a bhfuil port éiste_shainithe "
-#~ "acu, go huathoibríoch, ná cuir iad siúd anseo. Féach ar %sREADME%s le "
-#~ "haghaidh sonraí."
-
-#~ msgid "Netifd setup: failed to remove fw4 netifd nft file '%s'"
-#~ msgstr "Socrú Netifd: theip ar bhaint comhad nft fw4 netifd '%s'"
-
-#~ msgid "Refer to https://docs.openwrt.melmac.ca/pbr/#uplink_interface"
-#~ msgstr "Féach ar https://docs.openwrt.melmac.ca/pbr/#uplink_interface"
-
-#~ msgid "The %s service failed to discover WAN gateway"
-#~ msgstr "Theip ar an tseirbhís %s geata WAN a fháil amach"
-
-#~ msgid ""
-#~ "The file:// schema requires curl, but it's not detected on this system"
-#~ msgstr ""
-#~ "Teastaíonn curl ón scéimre comhad://, ach ní bhraitear ar an gcóras seo é"
-
-#~ msgid "Refer to https://docs.openwrt.melmac.ca/pbr/#procd_wan_interface"
-#~ msgstr "Féach ar https://docs.openwrt.melmac.ca/pbr/#procd_wan_interface"
-
-#~ msgid ""
-#~ "Starting (WAN) FW Mark for marks used by the service. High starting mark "
-#~ "is used to avoid conflict with SQM/QoS. Change with caution together with"
-#~ msgstr ""
-#~ "Tosaigh (WAN) Marc FW le haghaidh marcanna a úsáideann an tseirbhís. "
-#~ "Úsáidtear marc tosaigh ard chun coinbhleacht le SQM/QoS a sheachaint. "
-#~ "Athraigh go cúramach mar aon le"
-
-#~ msgid ""
-#~ "The %s interface not found, you need to set the "
-#~ "'pbr.config.procd_wan_interface' option"
-#~ msgstr ""
-#~ "Ní bhfuarthas an comhéadan %s, caithfidh tú an rogha "
-#~ "'pbr.config.procd_wan_interface' a shocrú"
-
-#~ msgid "Refer to https://docs.openwrt.melmac.net/pbr/#procd_wan_interface"
-#~ msgstr "Féach ar https://docs.openwrt.melmac.net/pbr/#procd_wan_interface"
-
-#~ msgid "Unknown error!"
-#~ msgstr "Earráid anaithnid!"

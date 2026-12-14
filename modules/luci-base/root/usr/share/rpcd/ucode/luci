@@ -587,7 +587,16 @@ const methods = {
 
 	setBlockDetect: {
 		call: function() {
-			return { result: system('/sbin/block detect > /etc/config/fstab') == 0 };
+			return { result: system(`
+				tmp=$(mktemp /etc/config/.fstab.XXXXXX) || exit 1
+				trap 'rm -f "$tmp"' EXIT
+				if [ -f /etc/config/fstab ]; then
+					cp -p /etc/config/fstab "$tmp" || exit 1
+				else
+					chmod 0644 "$tmp" || exit 1
+				fi
+				/sbin/block detect > "$tmp" && mv -f "$tmp" /etc/config/fstab
+			`) == 0 };
 		}
 	},
 
@@ -720,8 +729,10 @@ const methods = {
 			const ubus = connect();
 			const devs = ubus.call('network.device', 'status');
 
-			if (!devs)
+			if (!devs) {
+				ubus.disconnect();
 				return false;
+			}
 
 			const dev_stats = {};
 
@@ -735,6 +746,8 @@ const methods = {
 				push(dev_stats, dev);
 				dev_stats[dev] = m;
 			}
+
+			ubus.disconnect();
 
 			return { result: dev_stats };
 		}
