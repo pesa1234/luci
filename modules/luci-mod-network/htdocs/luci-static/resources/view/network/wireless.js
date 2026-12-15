@@ -1159,6 +1159,9 @@ return view.extend({
 					o = ss.taboption('general', form.Flag, 'vendor_vht', _('Allow VHT on 2g'), _('Enables QAM-256 in 2.4GHz 802.11n, in HE mode enables VHT fallback'));
 					o.depends({'_freq': '2g', '!contains': true});
 
+					o = ss.taboption('general', form.Flag, 'vht_1024qam', _('Allow 1024-QAM for 802.11ac clients'), _('Lets MediaTek 802.11ax radios transmit to the 802.11ac clients at the non-standard 1024-QAM rates, which need a strong signal. The radio stops using these rates for the clients that cannot receive them.'));
+					o.depends({'_freq': '5g', '!contains': true});
+
 					// Implicit beamforming needs a driver that can switch it and the
 					// factory calibration of the band: without them do not offer it,
 					// unless it is enabled and has to be turned off.
