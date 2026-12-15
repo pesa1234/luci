@@ -14,6 +14,13 @@
 
 const isReadonlyView = !L.hasViewPermission();
 
+const callImplicitTxBf = rpc.declare({
+	object: 'luci',
+	method: 'getImplicitTxBf',
+	params: [ 'phy' ],
+	expect: { '': {} }
+});
+
 function count_changes(section_id) {
 	const changes = ui.changes.changes?.wireless;
 	if (!Array.isArray(changes)) return 0;
@@ -1112,6 +1119,11 @@ return view.extend({
 
 		s.addModalOptions = function(s) {
 			return network.getWifiNetwork(s.section).then(function(radioNet) {
+				return Promise.all([
+					radioNet,
+					L.resolveDefault(callImplicitTxBf(radioNet.ubus('dev', 'iwinfo', 'phy')), {})
+				]);
+			}).then(function([radioNet, implicitTxBf]) {
 				const hwtype = uci.get('wireless', radioNet.getWifiDeviceName(), 'type');
 				const have_mesh = L.hasSystemFeature('hostapd', 'mesh') || L.hasSystemFeature('wpasupplicant', 'mesh');
 				let o, ss;
@@ -1147,7 +1159,28 @@ return view.extend({
 					o = ss.taboption('general', form.Flag, 'vendor_vht', _('Allow VHT on 2g'), _('Enables QAM-256 in 2.4GHz 802.11n, in HE mode enables VHT fallback'));
 					o.depends({'_freq': '2g', '!contains': true});
 
-					o = ss.taboption('general', form.Flag, 'itxbfen', _('Enable implicit beamforming (iBF)'), _('On MediaTek radios, steers the transmission towards the 802.11n and 802.11ac clients that do not support explicit beamforming. It only applies to this radio. It relies on the factory calibration of the device, which may be missing for part of the 5 GHz channels.'));
+					// Implicit beamforming needs a driver that can switch it and the
+					// factory calibration of the band: without them do not offer it,
+					// unless it is enabled and has to be turned off.
+					const ibfCalibration = implicitTxBf.calibration;
+					const ibfBands = [ '2g', '5g' ].filter(band => !ibfCalibration || ibfCalibration[band]?.length);
+					const ibfEnabled = uci.get('wireless', radioNet.getWifiDeviceName(), 'itxbfen') == '1';
+
+					if (ibfEnabled || (implicitTxBf.supported !== false && ibfBands.length)) {
+						let description = _('Steers the transmission towards the 802.11n and 802.11ac clients that do not support explicit beamforming. It only applies to this radio.');
+
+						if (!ibfCalibration)
+							description += ' ' + _('It relies on the factory calibration of the device, which may be missing for part of the 5 GHz channels.');
+						else if (!ibfBands.length)
+							description += ' ' + _('This device has no factory calibration for it: turn it off.');
+						else if (ibfCalibration['5g']?.length && uci.get('wireless', radioNet.getWifiDeviceName(), 'band') != '2g')
+							description += ' ' + _('On 5 GHz, the factory calibration of this device covers the channels %s.').format(ibfCalibration['5g'].map(range => range.join('–')).join(', '));
+
+						o = ss.taboption('general', form.Flag, 'itxbfen', _('Enable implicit beamforming (iBF)'), description);
+
+						if (!ibfEnabled)
+							ibfBands.forEach(band => o.depends({'_freq': band, '!contains': true}));
+					}
 
 					o = ss.taboption('general', form.Flag, 'legacy_rates', _('Allow legacy 802.11b rates'), _('Legacy or badly behaving devices may require legacy 802.11b rates to interoperate. Airtime efficiency may be significantly reduced where these are used. It is recommended to not allow 802.11b rates where possible.'));
 					o.depends({'_freq': '2g', '!contains': true});

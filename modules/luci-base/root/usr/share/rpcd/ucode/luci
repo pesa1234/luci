@@ -724,6 +724,68 @@ const methods = {
 		}
 	},
 
+	/* Whether implicit beamforming can work on a radio: the driver must offer
+	 * the switch and the EEPROM must hold the phases between the antennas.
+	 * Nothing is returned when that cannot be told.
+	 */
+	getImplicitTxBf: {
+		args: { phy: 'phy' },
+		call: function(request) {
+			const phy = request?.args?.phy;
+
+			if (type(phy) != 'string' || !match(phy, /^[A-Za-z0-9_-]+$/))
+				return {};
+
+			const debugfs = `/sys/kernel/debug/ieee80211/${phy}`;
+
+			if (!access(debugfs))
+				return {};
+
+			if (!access(`${debugfs}/mt76/implicit_txbf`))
+				return { supported: false };
+
+			const eeprom = readfile(`${debugfs}/mt76/eeprom`) ?? '';
+			const chip = (ord(eeprom, 1) << 8) | ord(eeprom, 0);
+
+			if (!(chip in [ 0x7916, 0x7981, 0x7986 ]) || length(eeprom) < 0x7b9)
+				return { supported: true };
+
+			/* one block per group of channels, all zero if not calibrated */
+			const calibrated = function(base, group) {
+				for (let i = 0; i < 0x28; i++)
+					if (!(ord(eeprom, base + group * 0x28 + i) in [ 0x00, 0xff ]))
+						return true;
+
+				return false;
+			};
+
+			/* MT7986 has the blocks further on when used with MT7975 */
+			const base = (chip == 0x7986 && !calibrated(0x60a, 0) && calibrated(0x651, 0)) ? 0x651 : 0x60a;
+			const channels_5g = [];
+			let last;
+
+			for (let g in [ [2, 36, 48], [3, 52, 64], [5, 100, 112], [6, 116, 136], [7, 140, 157], [8, 161, 177] ]) {
+				if (!calibrated(base, g[0])) {
+					last = null;
+					continue;
+				}
+
+				if (last)
+					last[1] = g[2];
+				else
+					push(channels_5g, last = [ g[1], g[2] ]);
+			}
+
+			return {
+				supported: true,
+				calibration: {
+					'2g': calibrated(base, 0) ? [ [ 1, 14 ] ] : [],
+					'5g': channels_5g
+				}
+			};
+		}
+	},
+
 	getOdhcp6cStats: {
 		call: function() {
 			const ubus = connect();

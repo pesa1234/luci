@@ -16,7 +16,7 @@
 				"file": [ "exec" ],
 				"hostapd.*": [ "get_clients", "get_status" ],
 				"iwinfo": [ "assoclist", "countrylist", "freqlist", "txpowerlist" ],
-				"luci": [ "getSwconfigFeatures", "getSwconfigPortState" ],
+				"luci": [ "getImplicitTxBf", "getSwconfigFeatures", "getSwconfigPortState" ],
 				"network.device": [ "status" ]
 			},
 			"uci": [ "dhcp", "firewall", "luci", "network", "wireless", "system" ]
