@@ -221,9 +221,9 @@ function render_modal_status(node, radioNet) {
 	return node;
 }
 
-function format_wifirate(rate) {
+function format_wifirate(rate, frequency) {
 	let s = `${rate.rate / 1000}\xa0${_('Mbit/s')}, ${rate.mhz}\xa0${_('MHz')}`;
-	const generation = network.formatWifiRateGeneration(rate);
+	const generation = network.formatWifiRateGeneration(rate, frequency);
 
 	if (generation)
 		s += ', ' + generation;
@@ -886,9 +886,9 @@ return view.extend({
 				hint,
 				render_signal_badge(Math.min((bss.signal + 110) / 70 * 100, 100), bss.signal, bss.noise),
 				E('span', {}, [
-					E('span', format_wifirate(bss.rx)),
+					E('span', format_wifirate(bss.rx, bss.network.getFrequency())),
 					E('br'),
-					E('span', format_wifirate(bss.tx)),
+					E('span', format_wifirate(bss.tx, bss.network.getFrequency())),
 					(bss.max_width < ap_width) ? E('br') : null,
 					(bss.max_width < ap_width)
 						? E('small', _('Client supports up to %d MHz').format(bss.max_width)) : null

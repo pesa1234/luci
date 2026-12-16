@@ -25,9 +25,9 @@ return baseclass.extend({
 		expect: { 'access': false }
 	}),
 
-	wifirate(rate) {
+	wifirate(rate, frequency) {
 		let s = `${rate.rate / 1000}\xa0${_('Mbit/s')}, ${rate.mhz}\xa0${_('MHz')}`;
-		const generation = network.formatWifiRateGeneration(rate);
+		const generation = network.formatWifiRateGeneration(rate, frequency);
 
 		if (generation)
 			s += ', ' + generation;
@@ -353,9 +353,9 @@ return baseclass.extend({
 						])
 					]),
 					E('span', {}, [
-						E('span', this.wifirate(bss.rx)),
+						E('span', this.wifirate(bss.rx, networks[i].getFrequency())),
 						E('br'),
-						E('span', this.wifirate(bss.tx)),
+						E('span', this.wifirate(bss.tx, networks[i].getFrequency())),
 						(bss.max_width < ap_width) ? E('br') : null,
 						(bss.max_width < ap_width)
 							? E('small', _('Client supports up to %d MHz').format(bss.max_width)) : null

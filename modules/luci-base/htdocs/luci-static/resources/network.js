@@ -754,10 +754,15 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 	 *
 	 * @param {LuCI.network.WifiRateEntry} rate
 	 * The rate metadata reported by iwinfo.
+	 * @param {null|number|string} [frequency]
+	 * The operating frequency in GHz, as returned by
+	 * {@link LuCI.network.WifiNetwork#getFrequency getFrequency()}. Wi-Fi 5
+	 * exists on 5 GHz only: VHT rates on 2.4 GHz are a vendor extension of
+	 * Wi-Fi 4, for 256-QAM.
 	 * @returns {null|string}
 	 * A localized generation label, or null when no PHY flag was reported.
 	 */
-	formatWifiRateGeneration(rate) {
+	formatWifiRateGeneration(rate, frequency) {
 		let generation;
 
 		if (rate.eht)
@@ -765,7 +770,7 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 		else if (rate.he)
 			generation = 6;
 		else if (rate.vht)
-			generation = 5;
+			generation = (frequency != null && frequency < 3) ? 4 : 5;
 		else if (rate.ht)
 			generation = 4;
 		else
