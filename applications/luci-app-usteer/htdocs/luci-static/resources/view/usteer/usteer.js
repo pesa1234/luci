@@ -498,6 +498,13 @@ return view.extend({
 		o = s.taboption('settings', form.Flag, 'local_mode', _('Local mode'), _('Disable network communication')+' ('+_('default false')+')');
 		o.rmempty = false;
 
+		if (Initscript.includes('host_list')) {
+			o = s.taboption('settings', form.DynamicList, 'host_list', _('Host list'),
+				_('IP addresses of the other usteer hosts: messages from any other address are dropped')+' ('+_('empty means all')+')');
+			o.optional = true;
+			o.datatype = 'list(ipaddr)';
+		}
+
 		o = s.taboption('settings', form.Flag, 'ipv6', _('IPv6 mode'), _('Use IPv6 for remote exchange')+' ('+_('default false')+')');
 		o.rmempty = false;
 
