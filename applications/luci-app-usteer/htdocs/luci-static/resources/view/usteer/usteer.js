@@ -860,15 +860,12 @@ return view.extend({
 
 		footerView = this;
 
-		/* The aggressiveness an option needs. A usteer with the drop kick
-		 * has a level 2 of its own, and the levels above it one up. */
-		const newLevels = Initscript.includes('roam_drop_kick_snr');
+		/* The aggressiveness an option needs */
 		const level = Initscript.includes('aggressiveness') ? {
 			passive: 1,
-			drop_kick: 2,
-			disassoc: newLevels ? 3 : 2,
-			max: newLevels ? 5 : 4,
-			def: newLevels ? 4 : 3,
+			disassoc: 2,
+			max: 4,
+			def: 3,
 		} : null;
 
 		/* Show an option only from aggressiveness min on, for every station
@@ -981,16 +978,9 @@ return view.extend({
 			);
 			o.value('0', _('0 No active transition'));
 			o.value('1', _('1 Passive BSS-transition-request'));
-			if (newLevels) {
-				o.value('2', _('2 Passive BSS-transition-request, and disconnection of a station that turned down the request of its fall'));
-				o.value('3', _('3 BSS-transition-request with disassociation imminent'));
-				o.value('4', _('4 BSS-transition-request with disassociation imminent and timer'));
-				o.value('5', _('5 BSS-transition-request with disassociation imminent, timer and forced disassociation'));
-			} else {
-				o.value('2', _('2 BSS-transition-request with disassociation imminent'));
-				o.value('3', _('3 BSS-transition-request with disassociation imminent and timer'));
-				o.value('4', _('4 BSS-transition-request with disassociation imminent, timer and forced disassociation'));
-			}
+			o.value('2', _('2 BSS-transition-request with disassociation imminent'));
+			o.value('3', _('3 BSS-transition-request with disassociation imminent and timer'));
+			o.value('4', _('4 BSS-transition-request with disassociation imminent, timer and forced disassociation'));
 			o.default = String(level.def);
 			o.optional = true;
 			o.datatype = 'uinteger';
@@ -1073,7 +1063,7 @@ return view.extend({
 
 		if (Initscript.includes('roam_drop_threshold')) {
 			o = s.taboption('roaming', form.Value, 'roam_drop_threshold', _('Roam drop threshold'),
-				_('When the signal of a client falls below roam_trigger_snr by at least this many dB within roam_drop_interval, send it at once a BSS-transition-request naming every node but those that hear it clearly weaker.')+' '+
+				_('When the signal of a client falls below roam_trigger_snr by at least this many dB within roam_drop_interval, send it at once a BSS-transition-request naming every node, without disassociation imminent.')+' '+
 				_('A value of 0 disables it.')
 			);
 			o.optional = true;
@@ -1088,58 +1078,6 @@ return view.extend({
 			o.placeholder = 5000;
 			o.datatype = 'uinteger';
 			depends(o, level && level.passive, { roam_drop_threshold: nonzero });
-		}
-
-		if (Initscript.includes('roam_drop_repeat_snr')) {
-			o = s.taboption('roaming', form.Value, 'roam_drop_repeat_snr', _('Roam drop repeat SNR'),
-				_('Below this signal-to-noise ratio or signal level (dBm), a client that got a request for a fall gets it again every roam_drop_interval while its signal keeps falling.')+' '+
-				_('A value of 0 disables it.')
-			);
-			o.optional = true;
-			o.placeholder = 0;
-			o.datatype = 'integer';
-			depends(o, level && level.passive, { roam_drop_threshold: nonzero });
-		}
-
-		if (Initscript.includes('roam_drop_kick_snr')) {
-			o = s.taboption('roaming', form.Value, 'roam_drop_kick_snr', _('Roam drop kick SNR'),
-				_('A client that turned down a request for its fall and stays at this signal-to-noise ratio or signal level (dBm) or below for roam_drop_kick_delay is disconnected, so that it associates anew wherever it hears best.')+' '+
-				_('A value of 0 disables it.')
-			);
-			o.optional = true;
-			o.placeholder = 0;
-			o.datatype = 'integer';
-			depends(o, level && level.drop_kick, { roam_drop_threshold: nonzero });
-
-			o = s.taboption('roaming', form.Value, 'roam_drop_kick_delay', _('Roam drop kick delay'),
-				_('Time (ms) a client stays at or below roam_drop_kick_snr before it is disconnected')
-			);
-			o.optional = true;
-			o.placeholder = 3000;
-			o.datatype = 'uinteger';
-			depends(o, level && level.drop_kick, { roam_drop_threshold: nonzero, roam_drop_kick_snr: nonzero });
-		}
-
-		if (Initscript.includes('roam_drop_kick_silent')) {
-			o = s.taboption('roaming', form.Value, 'roam_drop_kick_silent', _('Roam drop kick silent'),
-				_('A client that turned down a request for its fall, and then sends nothing for this long (ms) within steer_reject_timeout of its answer, its last signal at or below roam_trigger_snr, is disconnected too: the signal of a client that sends nothing stays at its last value.')+' '+
-				_('A value of 0 disables it.')
-			);
-			o.optional = true;
-			o.placeholder = 0;
-			o.datatype = 'uinteger';
-			depends(o, level && level.drop_kick, { roam_drop_threshold: nonzero });
-		}
-
-		if (Initscript.includes('roam_moved_inactive')) {
-			o = s.taboption('roaming', form.Value, 'roam_moved_inactive', _('Roam moved inactive'),
-				_('A client connected here that another node reports connected since a later time, or that has sent nothing here for this long (ms) while another node reports it connected and has heard it since, gets no more requests here.')+' '+
-				_('A value of 0 disables it.')
-			);
-			o.optional = true;
-			o.placeholder = 0;
-			o.datatype = 'uinteger';
-			depends(o, level && level.passive);
 		}
 
 		if (Initscript.includes('roam_reject_limit')) {
