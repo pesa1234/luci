@@ -1125,6 +1125,17 @@ return view.extend({
 			depends(o, level && level.passive);
 		}
 
+		if (Initscript.includes('moved_sta_timeout')) {
+			o = s.taboption('roaming', form.Value, 'moved_sta_timeout', _('Moved station timeout'),
+				_('Time (ms) a client has to be connected to another host, and not heard here since, before the entry it left here is removed. Until then the other clients of the radio it left cannot reach it.')+' '+
+				_('No frame is sent to the client.')+' '+
+				_('A value of 0 disables it.')
+			);
+			o.optional = true;
+			o.placeholder = 3000;
+			o.datatype = 'uinteger';
+		}
+
 		o = s.taboption('roaming', form.Value, 'link_measurement_interval', _('Link measurement interval'),
 			_('Interval (ms) the device is sent a link-measurement request to help assess the bi-directional link quality.') +
 			_('Setting the interval to 0 disables link-measurements.')
