@@ -3547,7 +3547,7 @@ Device = baseclass.extend(/** @lends LuCI.network.Device.prototype */ {
 		if (this.networks == null) {
 			this.networks = [];
 
-			const networks = enumerateNetworks.apply(L.network);
+			const networks = enumerateNetworks.apply(Network.prototype);
 
 			for (let n of networks)
 				if (n.containsDevice(this.device) || n.getIfname() == this.device)
