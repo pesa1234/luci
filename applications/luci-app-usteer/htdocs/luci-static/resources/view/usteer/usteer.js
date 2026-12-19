@@ -59,7 +59,9 @@ function collectHearingClient(client_table_entries, mac) {
 /* The hearing map as radars, one per node: its stations by signal, from
  * RADAR_STRONG dBm at the center to RADAR_WEAK at the edge, each station
  * at the same angle in every radar; a full dot is connected there, a ring
- * only heard. The tables of the stations stay below, folded. */
+ * only heard. A station that supports BSS transition management, and so
+ * can be asked to roam, has a colour of its own, as a dot and as a ring.
+ * The tables of the stations stay below, folded. */
 const RADAR_R = 130;
 const RADAR_STRONG = -20;
 const RADAR_WEAK = -95;
@@ -70,9 +72,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const RADAR_CSS = `
 .usteer-radars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin: 8px 0 16px; }
 @media (max-width: 800px) { .usteer-radars { grid-template-columns: minmax(0, 1fr); } }
-.usteer-radar, .usteer-radar-legend { --radar-series: #257de0; --radar-surface: var(--background-color-high, #fff); }
+.usteer-radar, .usteer-radar-legend { --radar-series: #257de0; --radar-btm: #008a17; --radar-surface: var(--background-color-high, #fff); }
 :root[data-darkmode="true"] .usteer-radar, :root[data-darkmode="true"] .usteer-radar-legend {
-	--radar-series: #338ced; --radar-surface: var(--background-color-high, #191919); }
+	--radar-series: #338ced; --radar-btm: #0aac23; --radar-surface: var(--background-color-high, #191919); }
 .usteer-radar { position: relative; min-width: 0; }
 .usteer-radar h4 { margin: 0; font-size: 1em; }
 .usteer-radar .radar-sub { opacity: .7; font-size: .9em; margin: 2px 0 4px; }
@@ -92,6 +94,8 @@ const RADAR_CSS = `
 .usteer-radar .pt .dot { stroke: var(--radar-surface); stroke-width: 2; }
 .usteer-radar .pt.on .dot { fill: var(--radar-series); }
 .usteer-radar .pt.off .dot { fill: var(--radar-surface); stroke: currentColor; stroke-opacity: .55; stroke-width: 1.5; }
+.usteer-radar .pt.on.btm .dot { fill: var(--radar-btm); }
+.usteer-radar .pt.off.btm .dot { stroke: var(--radar-btm); stroke-opacity: 1; }
 .usteer-radar .pt:hover .dot, .usteer-radar .pt:focus .dot { stroke: currentColor; stroke-opacity: 1; stroke-width: 2; }
 .usteer-radar .pt text { fill: currentColor; font-size: 11px; }
 .usteer-radar .radar-tip { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap;
@@ -158,6 +162,27 @@ function radarNodes() {
 	});
 }
 
+/* Whether a station supports BSS transition management: usteer tells it of
+ * a connected station, on the node it is connected to; null if it does not */
+function stationBtm(mac) {
+	const nodes = (Clients || {})[mac] || {};
+	for (const name in nodes) {
+		const btm = nodes[name]['bss-transition-management'];
+		if (nodes[name].connected === true && typeof btm === 'boolean')
+			return btm;
+	}
+	return null;
+}
+
+/* Whether this usteer tells it at all */
+function radarHasBtm() {
+	for (const mac in (Clients || {}))
+		for (const name in Clients[mac])
+			if ('bss-transition-management' in Clients[mac][name])
+				return true;
+	return false;
+}
+
 /* One angle per station, the same in every radar: by name, named first */
 function radarAngles() {
 	const key = mac => (stationName(mac) || '￿' + mac).toLowerCase();
@@ -175,9 +200,15 @@ function radarLegend() {
 		svg.appendChild(svgEl('circle', attrs));
 		return E('span', {}, [svg, text]);
 	};
-	const items = [
+	const ring = { 'r': 4.5, 'fill': 'none', 'stroke': 'currentColor', 'stroke-opacity': .55, 'stroke-width': 1.5 };
+	const items = radarHasBtm() ? [
+		key({ 'r': 5, 'style': 'fill: var(--radar-btm)' }, _('connected there, supports BSS transition')),
+		key({ 'r': 5, 'style': 'fill: var(--radar-series)' }, _('connected there, no BSS transition')),
+		key({ 'r': 4.5, 'fill': 'none', 'style': 'stroke: var(--radar-btm)', 'stroke-width': 1.5 }, _('heard only, supports BSS transition')),
+		key(ring, _('heard only')),
+	] : [
 		key({ 'r': 5, 'style': 'fill: var(--radar-series)' }, _('connected there')),
-		key({ 'r': 4.5, 'fill': 'none', 'stroke': 'currentColor', 'stroke-opacity': .55, 'stroke-width': 1.5 }, _('heard only')),
+		key(ring, _('heard only')),
 	];
 	const trigger = radarTrigger();
 	if (trigger != null) {
@@ -200,6 +231,8 @@ function radarShowTip(view, g) {
 	if (d.name)
 		lines.push(E('span', {}, d.mac));
 	lines.push(E('span', {}, d.connected ? _('connected there') : _('heard only')));
+	if (d.btm != null)
+		lines.push(E('span', {}, d.btm ? _('supports BSS transition') : _('no BSS transition')));
 	dom.content(view.tip, lines);
 	view.tip.style.display = '';
 
@@ -338,6 +371,7 @@ function radarUpdate(view, node, angles, trigger) {
 			name: stationName(mac),
 			signal: (typeof info.signal === 'number') ? info.signal : null,
 			connected: info.connected === true,
+			btm: stationBtm(mac),
 		};
 		data.connected ? connected++ : heard++;
 
@@ -347,7 +381,7 @@ function radarUpdate(view, node, angles, trigger) {
 			x: r * Math.cos(angles[mac]), y: r * Math.sin(angles[mac]) };
 		g.__data = data;
 		g.__seen = true;
-		g.setAttribute('class', data.connected ? 'pt on' : 'pt off');
+		g.setAttribute('class', (data.connected ? 'pt on' : 'pt off') + (data.btm ? ' btm' : ''));
 		g.setAttribute('aria-label', '%s, %s'.format(data.name || mac,
 			data.signal != null ? '%d dBm'.format(data.signal) : _('no signal')));
 		g.style.transform = 'translate(%spx, %spx)'.format(p.x.toFixed(1), p.y.toFixed(1));
