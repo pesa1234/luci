@@ -810,7 +810,8 @@ return view.extend({
 			this.callGetLocalinfo().catch (function (){return null;}),
 			this.callGetClients().catch (function (){return null;}),
 			network.getWifiNetworks().catch (function (){return null;}),
-			fs.read('/etc/init.d/usteer').catch (function (){return null;})			
+			fs.read('/etc/init.d/usteer').catch (function (){return null;}),
+			uci.load('usteer').catch (function (){return null;})
 		]);
 	},
 
@@ -852,7 +853,15 @@ return view.extend({
 	render(data) {
 		let m, s, o;
 
-		if (!('usteer' in data[0])) {
+		const running = ('usteer' in data[0]);
+
+		if (!running && uci.get_first('usteer', 'usteer', 'enabled') == '0') {
+			m = new form.Map('usteer', _('Usteer'),
+				_('Usteer is disabled. It can be enabled in the settings below.')
+			);
+		}
+
+		else if (!running) {
 			m = new form.Map('usteer', _('Usteer'),
 				_('Usteer is not running. Make sure it is installed and running.') +' '+
 				_('An incorrect parameter can cause usteer to fail to start up.') +' '+
@@ -884,7 +893,7 @@ return view.extend({
 		s.tab('kick', _('Signal and load'));
 		s.tab('advanced', _('Advanced'));
 
-		if (('usteer' in data[0])) {
+		if (running) {
 			o = s.taboption('status', Clientinfooverview);
 			o.readonly = true;
 
@@ -930,6 +939,15 @@ return view.extend({
 		const nonzeroOrDefault = /^(?:|-?[1-9][0-9]*)$/;
 
 		/* Settings */
+
+		/* The init script takes a missing option for enabled */
+		if (Initscript.includes('].enabled')) {
+			o = s.taboption('settings', form.Flag, 'enabled', _('Enable'),
+				_('Usteer turns on 802.11k and BSS transition management (802.11v) on every SSID, whatever the wireless settings say.')+' '+
+				_('Once usteer is disabled, they stay on until the wireless is restarted.'));
+			o.default = '1';
+			o.rmempty = false;
+		}
 
 		o = s.taboption('settings', Settingstitle);
 		o.readonly = true;
@@ -1327,6 +1345,10 @@ return view.extend({
 		o.readonly = true;
 
 		return m.render().then(L.bind(function(m, nodes) {
+			/* The tabs that the poll updates are not there */
+			if (!running)
+				return nodes;
+
 			poll.add(L.bind(function() {
 				return Promise.all([
 				rpc.list('usteer'),
