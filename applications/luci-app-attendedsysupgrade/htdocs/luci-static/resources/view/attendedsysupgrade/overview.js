@@ -268,7 +268,7 @@ return view.extend({
 					support_link, '.',
 				]),
 				E('div', { class: 'right' }, [
-					E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+					E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 				]),
 			]);
 		}
@@ -341,7 +341,7 @@ return view.extend({
 								'.',
 							]),
 							E('div', { class: 'right' }, [
-								E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+								E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 							]),
 						]);
 					}),
@@ -370,7 +370,7 @@ return view.extend({
 
 		body.push(
 			E('div', { class: 'right' }, [
-				E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+				E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 			]),
 		);
 
@@ -425,9 +425,9 @@ return view.extend({
 							} else if (image.sha256_unsigned == this.sha256_unsigned) {
 								view.innerText = '✅ %s'.format(server);
 							} else {
-								view.innerHTML = `⚠️ ${server} (<a href="${server}/store/${
-									response.bin_dir
-								}/${image.name}">${_('Download')}</a>)`;
+								view.replaceChildren(`⚠️ ${server} (`, E('a', {
+									href: `${server}/store/${response.bin_dir}/${image.name}`
+								}, [ _('Download') ]), ')');
 							}
 						}
 						break;
@@ -459,9 +459,9 @@ return view.extend({
 				firmware
 			);
 			poll.add(this.rebuilder_polls[rebuilder], 5);
-			document.getElementById(
-				'rebuilder_status'
-			).innerHTML += `<p id="${rebuilder}">⏳ ${rebuilder}</p>`;
+			document.getElementById('rebuilder_status').append(
+				E('p', { id: rebuilder }, [ `⏳ ${rebuilder}` ])
+			);
 		}
 		poll.start();
 	},
@@ -486,7 +486,7 @@ return view.extend({
 				let form_data = new FormData();
 				form_data.append('sessionid', rpc.getSessionID());
 				form_data.append('filename', '/tmp/firmware.bin');
-				form_data.append('filemode', 0o600);
+				form_data.append('filemode', '600');
 				form_data.append('filedata', response.blob());
 
 				ui.showModal(_('Uploading...'), [
@@ -507,7 +507,7 @@ return view.extend({
 						if (response.sha256sum != sha256) {
 							ui.showModal(_('Wrong checksum'), [
 								E('p', _('Error during download of firmware. Please try again')),
-								E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+								E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 							]);
 						} else {
 							ui.showModal(_('Installing...'), [
@@ -553,18 +553,34 @@ return view.extend({
 		]);
 
 		L.resolveDefault(request.get(request_url)).then((response) => {
-			if (!response.ok) {
+			if (!response || !response.ok) {
+				let detail = null;
+				if (response && response.responseText) {
+					try {
+						let body = response.json();
+						if (body && body.detail)
+							detail = body.detail;
+					} catch (e) {}
+				}
+
+				if (detail) {
+					ui.showModal(_('No upgrade available'), [
+						E('p', {}, _('The upgrade server rejected the request for %s (%s):').format(version, target)),
+						typeof detail === 'string'
+							? E('p', {}, E('strong', {}, [ detail ]))
+							: E('pre', {}, [ JSON.stringify(detail, null, 2) ]),
+						E('div', { class: 'right' }, [
+							E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
+						]),
+					]);
+					return;
+				}
+
 				ui.showModal(_('Error connecting to upgrade server'), [
-					E(
-						'p',
-						{},
-						_('Could not reach API at "%s". Please try again later.').format(
-							response.url
-						)
-					),
-					E('pre', {}, response.responseText),
+					E('p', {}, _('Could not reach API at "%s". Please try again later.').format(request_url)),
+					response && response.responseText ? E('pre', {}, [ response.responseText ]) : '',
 					E('div', { class: 'right' }, [
-						E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+						E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 					]),
 				]);
 				return;
@@ -707,7 +723,7 @@ return view.extend({
 						)
 					),
 					E('div', { class: 'right' }, [
-						E('div', { class: 'btn', click: ui.hideModal }, _('Close')),
+						E('button', { class: 'btn', click: ui.hideModal }, _('Close')),
 					]),
 				]);
 			}
