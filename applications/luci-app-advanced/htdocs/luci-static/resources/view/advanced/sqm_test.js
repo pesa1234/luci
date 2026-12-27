@@ -97,6 +97,9 @@ const tunnelMargin = { download: 0.93, upload: 0.97 };
 /* A rise of the latency under load, in ms, not worth caring about. */
 const smallRise = 15;
 
+/* The share of dropped packets from which it is worth a word. */
+const manyDropped = 0.02;
+
 const callNetworkDevices = rpc.declare({
 	object: 'luci-rpc',
 	method: 'getNetworkDevices',
@@ -524,7 +527,7 @@ return view.extend({
 		const stop = function() { cancel.abort(signal.reason || new Error('done')); };
 		const marks = [ [ trace.start, 0 ] ];
 		const tasks = [];
-		let received, before, begin;
+		let received, passed, before, begin;
 
 		signal.addEventListener('abort', stop, { once: true });
 
@@ -564,9 +567,10 @@ return view.extend({
 		});
 
 		const measured = sleep(rampTime, cancel.signal).then(function() {
-			return self.receivedBytes();
-		}).then(function(port) {
-			received = port;
+			return down ? Promise.all([ self.receivedBytes(), self.queuePackets() ]) : [];
+		}).then(function(counters) {
+			received = counters[0];
+			passed = counters[1];
 			before = load.bytes;
 			begin = performance.now();
 
@@ -579,8 +583,15 @@ return view.extend({
 			};
 
 			if (down)
-				return self.receivedBytes().then(function(port) {
-					return Object.assign(res, { rate: rate, others: self.othersRate(received, port, rate) });
+				return Promise.all([ self.receivedBytes(), self.queuePackets() ]).then(function(counters) {
+					const dropped = self.droppedShare(passed, counters[1]);
+
+					return Object.assign(res, {
+						rate: rate,
+						dropped: dropped,
+						arrived: rate / (1 - (dropped || 0)),
+						others: self.othersRate(received, counters[0], rate, dropped)
+					});
 				});
 
 			/* The last pieces began before the end: they count in part. */
@@ -622,14 +633,37 @@ return view.extend({
 		});
 	},
 
+	/* How many packets SQM has let through and dropped so far in the download
+	 * of the interface, or null when it does not shape it.
+	 */
+	queuePackets: function() {
+		return backend([ 'queue', this.target.name ]).then(function(res) {
+			const counts = res.text.match(/^(\d+) (\d+)$/);
+
+			return counts ? { sent: +counts[1], dropped: +counts[2] } : null;
+		}).catch(function() { return null; });
+	},
+
+	/* The part of the packets that SQM has dropped in between, or null. */
+	droppedShare: function(before, after) {
+		if (!before || !after)
+			return null;
+
+		const sent = after.sent - before.sent, dropped = after.dropped - before.dropped;
+
+		return (sent > 0 && dropped >= 0) ? dropped / (sent + dropped) : null;
+	},
+
 	/* What other devices, or other programs, have downloaded meanwhile, in
 	 * kbit/s of data like the given rate of this browser. On the port each
-	 * packet has the Ethernet and PPPoE headers, and the ones of the tunnel.
+	 * packet has the Ethernet and PPPoE headers, and the ones of the tunnel,
+	 * and the ones that SQM drops afterwards are counted.
 	 */
-	othersRate: function(before, after, rate) {
+	othersRate: function(before, after, rate, dropped) {
 		const size = (after.mtu + 22 + (after.tunnel ? 80 : 0)) / (after.mtu - 52);
+		const port = (after.bytes - before.bytes) * 8 / (after.time - before.time) / size;
 
-		return Math.max((after.bytes - before.bytes) * 8 / (after.time - before.time) / size - rate, 0);
+		return Math.max(port * (1 - (dropped || 0)) - rate, 0);
 	},
 
 	/* A whole run: at rest, download, upload, drawn as it goes. */
@@ -872,9 +906,13 @@ return view.extend({
 
 		const speed = function(direction, title) {
 			const rate = run[direction] ? run[direction].rate : (run.phase == direction ? last(run.trace[direction].speed) : null);
+			const notes = other ? [ compared.format('%.1f'.format(other[direction].rate / 1000)) ] : [];
+
+			if (run[direction] && run[direction].dropped != null)
+				notes.push(_('%.1f on the line, SQM dropped %.1f%%').format(run[direction].arrived / 1000, run[direction].dropped * 100));
 
 			return self.renderTile(title, text(rate == null ? null : rate / 1000, 1), 'Mbit/s',
-				other ? compared.format('%.1f'.format(other[direction].rate / 1000)) : '', run.phase == direction);
+				notes.map(function(n) { return E('div', n); }), run.phase == direction);
 		};
 
 		const rises = [ 'download', 'upload' ].filter(function(d) { return run[d]; }).map(function(d) { return self.rise(run, d); });
@@ -1070,7 +1108,7 @@ return view.extend({
 			return samples.length ? '%d ms'.format(Math.round(percentile(samples, 0.5))) : '-';
 		};
 		const rate = function(res) { return '%.1f Mbit/s'.format(res.rate / 1000); };
-		const titles = [ _('Interface'), '', _('Test server'), _('Download'), _('Upload'), _('Latency at rest'), _('During the download'), _('During the upload') ];
+		const titles = [ _('Interface'), '', _('Test server'), _('Download'), _('Dropped by SQM'), _('Upload'), _('Latency at rest'), _('During the download'), _('During the upload') ];
 		const warnings = [];
 
 		if (run.wifi)
@@ -1087,7 +1125,8 @@ return view.extend({
 				}))
 			].concat(this.results.map(function(r) {
 				return E('tr', { 'class': 'tr' }, [
-					r.name, r.label, r.run.server.name, rate(r.run.download), rate(r.run.upload),
+					r.name, r.label, r.run.server.name, rate(r.run.download),
+					r.run.download.dropped == null ? '-' : '%.1f%%'.format(r.run.download.dropped * 100), rate(r.run.upload),
 					latency(r.run.idle), latency(r.run.download.latency), latency(r.run.upload.latency)
 				].map(function(t, i) {
 					return E('td', { 'class': 'td', 'data-title': titles[i] || null }, t);
@@ -1229,6 +1268,9 @@ return view.extend({
 			note += ' ' + _('Measure the line without SQM too, to see whether it can give more.');
 		else if (!lower.length)
 			note += ' ' + _('Nothing else is needed.');
+
+		if (run.download.dropped >= manyDropped)
+			note = [ note, E('br'), _('Of the %.1f Mbit/s that came from the line in the download, %.1f reached this browser: SQM dropped %.1f%% of the packets to keep the latency low, and the server had to send them again. It depends on the server, as some, like the ones of Cloudflare, hardly slow down when packets get lost. This is no reason to raise the value.').format(run.download.arrived / 1000, run.download.rate / 1000, run.download.dropped * 100) ];
 
 		this.renderValues(note, next);
 	},
