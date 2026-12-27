@@ -14,11 +14,14 @@
 				"/sys/module/nf_flow_table/parameters/sqm_compat": [ "read" ],
 				"/sys/module/mt7915e/parameters/deferred_airtime_report": [ "read" ],
 				"/sys/class/net/eth0/queues": [ "list" ],
+				"/var/run/sqm": [ "list" ],
 				"/sys/class/net/eth0/dsa": [ "list" ]
 			},
 			"ubus": {
 				"file": [ "read" ],
-				"luci": [ "getConntrackHelpers", "getWED" ]
+				"luci": [ "getConntrackHelpers", "getWED" ],
+				"luci-rpc": [ "getNetworkDevices" ],
+				"network.interface": [ "dump" ]
 			},
 			"uci": [ "advanced", "firewall", "sqm" ]
 		},
@@ -30,7 +33,7 @@
 				"file": [ "write", "exec" ],
 				"system": [ "reboot" ]
 			},
-			"uci": [ "advanced" ]
+			"uci": [ "advanced", "sqm" ]
 		}
   }
 }

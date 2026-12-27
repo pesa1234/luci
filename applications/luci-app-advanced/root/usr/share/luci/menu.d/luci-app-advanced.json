@@ -57,6 +57,26 @@
 			"path": "advanced/packet_steering"
 		}
 	},
+	"admin/advanced/sqm_test": {
+		"title": "SQM Line Test",
+		"order": 6,
+		"action": {
+			"type": "view",
+			"path": "advanced/sqm_test"
+		},
+		"depends": {
+			"fs": {
+				"/usr/lib/sqm/run.sh": "executable"
+			}
+		}
+	},
+	"admin/advanced/sqm_test_client": {
+		"action": {
+			"type": "function",
+			"module": "luci.controller.advanced",
+			"function": "action_client"
+		}
+	},
 	"admin/advanced/cake": {
 		"title": "CAKE Settings",
 		"order": 7,

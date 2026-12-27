@@ -7,7 +7,7 @@ LUCI_TITLE:=LuCI app to set-up WED EDCCA USB mode HQoS
 LUCI_DEPENDS:=+luci-base +sqm-scripts
 LUCI_PKGARCH:=all
 PKG_VERSION:=1.1.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 PKG_LICENSE:=GPL-2.0
 PKG_MAINTAINER:=Andrea Pesaresi <andreapesaresi82@gmail.com>
