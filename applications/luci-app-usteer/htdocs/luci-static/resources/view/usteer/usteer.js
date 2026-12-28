@@ -966,7 +966,7 @@ return view.extend({
 
 		if (Initscript.includes('host_list')) {
 			o = s.taboption('settings', form.DynamicList, 'host_list', _('Host list'),
-				_('IP addresses of the other usteer hosts: messages from any other address are dropped')+' ('+_('empty means all')+')');
+				_('IP addresses of the usteer hosts, with or without this one: the messages go to them alone, not to the whole network as a broadcast, and messages from any other address are dropped')+' ('+_('empty means all')+')');
 			o.optional = true;
 			o.datatype = 'list(ipaddr)';
 		}
