@@ -87,9 +87,9 @@
 		},
 		"depends": {
 			"fs": [
-				{ "/sys/kernel/debug/cake_mq/sync_time_ns": "file" },
-				{ "/sys/module/nf_flow_table/parameters/sqm_compat": "file" },
-				{ "/sys/module/ifb/parameters/direct_xmit": "file" }
+				{ "/sys/kernel/debug/cake_mq/sync_time_ns": "file", "/var/run/advanced-dumb-ap": "absent" },
+				{ "/sys/module/nf_flow_table/parameters/sqm_compat": "file", "/var/run/advanced-dumb-ap": "absent" },
+				{ "/sys/module/ifb/parameters/direct_xmit": "file", "/var/run/advanced-dumb-ap": "absent" }
 			]
 		}
 	},
