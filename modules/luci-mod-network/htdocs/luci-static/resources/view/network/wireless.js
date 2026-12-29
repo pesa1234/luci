@@ -943,7 +943,7 @@ return view.extend({
 			const ap_width = Math.max(bss.network.hostapd_status?.chan_width ?? 0,
 				bss.network.hostapd_status?.dfs?.staged_width ?? 0);
 			const name = hosts.getHostnameByMACAddr(bss.mac);
-			const ipv4 = hosts.getIPAddrByMACAddr(bss.mac);
+			const ipv4 = hosts.getIPAddrsByMACAddr(bss.mac, true).join(', ') || null;
 			const ipv6 = hosts.getIP6AddrByMACAddr(bss.mac);
 
 			let hint;
@@ -953,7 +953,7 @@ return view.extend({
 			else if (name && (ipv4 ?? ipv6))
 				hint = `${'%h'.format(name)} <span class="hide-xs">(${ipv4 || ipv6})</span>`;
 			else
-				hint = name || ipv4 || ipv6 || '?';
+				hint = '%h'.format(name || ipv4 || ipv6 || '?');
 
 			let row = [
 				E('span', {

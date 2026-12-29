@@ -35,7 +35,7 @@ return view.extend({
 
 		var button = '';
 		if (running && webinstalled)
-			button = '&#160;<a class="btn" href="http://' + window.location.hostname + ':' + port + '" target="_blank" rel="noreferrer noopener">' + _('Open Web Interface') + '</a>';
+			button = '&#160;<a class="btn" href="http://%s:%d" target="_blank" rel="noreferrer noopener">%s</a>'.format(window.location.hostname, port, _('Open Web Interface'));
 
 		let m, s, o;
 
@@ -176,7 +176,7 @@ return view.extend({
 		o = s.option(form.Value, 'bind_address_ipv6', _('Binding address IPv6'));
 
 		o = s.option(form.Value, 'peer_congestion_algorithm', _('Peer congestion algorithm'),
-			_('This is documented on %s.'.format('<a href="https://www.irif.fr/~jch/software/bittorrent/tcp-congestion-control.html" target="_blank" rel="noreferrer noopener">tcp-congestion-control</a>')));
+			_('This is documented on %s.').format('<a href="https://www.irif.fr/~jch/software/bittorrent/tcp-congestion-control.html" target="_blank" rel="noreferrer noopener">tcp-congestion-control</a>'));
 
 		o = s.option(form.Value, 'peer_id_ttl_hours', _('Recycle peer id after'), _('hours'));
 
