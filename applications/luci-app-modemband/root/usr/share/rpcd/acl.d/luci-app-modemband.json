@@ -1,0 +1,15 @@
+{
+	"luci-app-modemband": {
+		"description": "Grant access to the modem status and LTE band selection",
+		"read": {
+			"cgi-io": [
+				"exec"
+			],
+			"file": {
+				"/usr/bin/modemband.sh": [
+					"exec"
+				]
+			}
+		}
+	}
+}

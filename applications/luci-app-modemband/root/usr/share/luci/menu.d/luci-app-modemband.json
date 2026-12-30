@@ -1,0 +1,28 @@
+{
+	"admin/status/modem": {
+		"title": "LTE / 3G",
+		"order": 5,
+		"action": {
+			"type": "view",
+			"path": "modemband/status"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-modemband"
+			]
+		}
+	},
+	"admin/network/modemband": {
+		"title": "LTE Bands",
+		"order": 16,
+		"action": {
+			"type": "view",
+			"path": "modemband/bands"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-modemband"
+			]
+		}
+	}
+}
