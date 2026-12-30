@@ -120,7 +120,7 @@ return view.extend({
 		network.flushCache();
 
 		return Promise.all([
-			L.resolveDefault(fs.exec_direct('/usr/bin/modemband.sh', [ 'status' ]), ''),
+			L.resolveDefault(fs.exec_direct('/usr/bin/kuwfi-modem', [ 'status' ]), ''),
 			network.getNetworks()
 		]);
 	},

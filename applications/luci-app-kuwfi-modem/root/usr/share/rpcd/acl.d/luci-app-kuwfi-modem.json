@@ -1,12 +1,12 @@
 {
-	"luci-app-modemband": {
+	"luci-app-kuwfi-modem": {
 		"description": "Grant access to the modem status and LTE band selection",
 		"read": {
 			"cgi-io": [
 				"exec"
 			],
 			"file": {
-				"/usr/bin/modemband.sh": [
+				"/usr/bin/kuwfi-modem": [
 					"exec"
 				]
 			}

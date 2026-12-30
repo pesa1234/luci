@@ -3,7 +3,7 @@
 'require fs';
 'require ui';
 
-const SCRIPT = '/usr/bin/modemband.sh';
+const SCRIPT = '/usr/bin/kuwfi-modem';
 
 function readBands() {
 	return fs.exec_direct(SCRIPT, [ 'json' ]).then(JSON.parse).catch(() => null);

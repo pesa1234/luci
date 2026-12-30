@@ -4,24 +4,24 @@
 		"order": 5,
 		"action": {
 			"type": "view",
-			"path": "modemband/status"
+			"path": "kuwfi-modem/status"
 		},
 		"depends": {
 			"acl": [
-				"luci-app-modemband"
+				"luci-app-kuwfi-modem"
 			]
 		}
 	},
-	"admin/network/modemband": {
+	"admin/network/lte-bands": {
 		"title": "LTE Bands",
 		"order": 16,
 		"action": {
 			"type": "view",
-			"path": "modemband/bands"
+			"path": "kuwfi-modem/bands"
 		},
 		"depends": {
 			"acl": [
-				"luci-app-modemband"
+				"luci-app-kuwfi-modem"
 			]
 		}
 	}
