@@ -13,12 +13,12 @@ const TECHNOLOGY = {
 	5: '3G (HSUPA)', 6: '3G (HSPA)', 7: '4G (LTE)'
 };
 
-/* [ lowest value of the bar, highest value, fair from, good from, excellent from ] */
+/* [ lowest value of the bar, highest value, weak from, fair from, good from, excellent from ] */
 const RANGES = {
-	RSSI: [ -113, -51, -95, -85, -75 ],
-	RSRP: [ -120, -70, -100, -90, -80 ],
-	RSRQ: [ -20, -3, -15, -12, -10 ],
-	SINR: [ -10, 30, 0, 13, 20 ]
+	RSSI: [ -113, -51, -105, -95, -85, -75 ],
+	RSRP: [ -120, -70, -110, -100, -90, -80 ],
+	RSRQ: [ -20, -3, -18, -15, -12, -10 ],
+	SINR: [ -10, 30, -5, 0, 13, 20 ]
 };
 
 /* Turn '+NAME: "a",1,b' lines into { NAME: [ 'a', '1', 'b' ] } */
@@ -46,6 +46,10 @@ function registration(reply) {
 function parseCell(replies) {
 	const [ , , technology, duplex, , , id, pci, earfcn, band, , bandwidth, tac, rsrp, rsrq, rssi, sinr ] = replies.QENG ?? [];
 	const csq = +(replies.CSQ?.[0] ?? 99);
+
+	/* Without a cell the modem reports -140 dBm and fills the rest with made-up values */
+	if (technology === 'LTE' && +rsrp <= -140)
+		return { signal: {} };
 
 	if (technology === 'LTE' && rsrp) {
 		return {
@@ -89,9 +93,43 @@ function describeState(replies, iface) {
 	return [ 'success', states.includes(5) && !states.includes(1) ? _('Connected (roaming)') : _('Connected') ];
 }
 
+/* From 1 (very weak) to 5 (excellent), 0 without a value */
+function signalLevel(name, value) {
+	if (value == null || value === '' || isNaN(value))
+		return 0;
+
+	return 1 + RANGES[name].slice(2).filter((from) => +value >= from).length;
+}
+
+function describeLevel(level) {
+	return [ _('no signal'), _('very weak'), _('weak'), _('fair'), _('good'), _('excellent') ][level];
+}
+
+/* Bars like on a phone. A strong signal with a lot of interference is as slow
+   as a weak one, so the worse of strength and SINR counts. */
+function signalOverview(signal) {
+	const strength = signalLevel('RSRP', signal.RSRP) || signalLevel('RSSI', signal.RSSI);
+	const clean = signalLevel('SINR', signal.SINR) || 5; /* 2G and 3G have no SINR */
+	const level = Math.min(strength, clean);
+	const color = 'var(--%s)'.format(level > 3 ? 'success-color-high, #00ac59' : level > 2 ? 'warn-color-high, #efbd0b' : 'error-color-high, #f62b12');
+	let text = describeLevel(level);
+
+	if (level > 0 && level < 4)
+		text += ': ' + (strength < clean ? _('low reception') : strength > clean ? _('interference') : _('low reception and interference'));
+
+	return E('div', { 'style': 'display:flex;align-items:center;gap:.75em' }, [
+		E('div', { 'style': 'display:flex;align-items:flex-end;gap:3px;height:24px', 'aria-hidden': 'true' },
+			[ 1, 2, 3, 4, 5 ].map((bar) => E('span', {
+				'style': 'width:6px;border-radius:1px;height:%d%%;%s'.format(20 * bar,
+					bar <= level ? 'background:' + color : 'background:currentColor;opacity:.2')
+			}))),
+		E('span', [ E('strong', '%d/5'.format(level)), ' ', text ])
+	]);
+}
+
 function signalBar(name, value) {
-	const [ min, max, fair, good, excellent ] = RANGES[name];
-	const quality = value >= excellent ? _('excellent') : value >= good ? _('good') : value >= fair ? _('fair') : _('weak');
+	const [ min, max ] = RANGES[name];
+	const quality = describeLevel(signalLevel(name, value));
 	const percent = Math.max(0, Math.min(100, 100 * (value - min) / (max - min)));
 
 	return E('div', {
@@ -152,8 +190,11 @@ return view.extend({
 				[ _('Received'), device ? '%1024.1mB'.format(device.getRXBytes()) : null ],
 				[ _('Sent'), device ? '%1024.1mB'.format(device.getTXBytes()) : null ]
 			]),
-			section(_('Signal'), Object.entries(cell.signal)
-				.map(([ name, value ]) => [ name, value != null && value !== '-' ? signalBar(name, +value) : null ])),
+			section(_('Signal'), [
+				[ _('Overall'), signalOverview(cell.signal) ],
+				...Object.entries(cell.signal)
+					.map(([ name, value ]) => [ name, value != null && value !== '-' ? signalBar(name, +value) : null ])
+			]),
 			section(_('Cell'), [
 				[ _('Band'), cell.band ],
 				[ _('Bandwidth'), cell.bandwidth ],

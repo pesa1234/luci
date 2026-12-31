@@ -6,7 +6,7 @@ LUCI_DEPENDS:=+luci-base +kuwfi-modem
 LUCI_PKGARCH:=all
 
 PKG_NAME:=luci-app-kuwfi-modem
-PKG_VERSION:=20261230
+PKG_VERSION:=20261231
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=Andrea Pesaresi
