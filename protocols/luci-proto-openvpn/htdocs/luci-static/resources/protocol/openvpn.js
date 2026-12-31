@@ -691,8 +691,7 @@ const openvpnOptions = [
 			'maybe',
 			'no'
 		],
-		label: _('Enable Path MTU discovery'),
-		default: 'no'
+		label: _('Enable Path MTU discovery')
 	},
 	{
 		tab: 'networking',
