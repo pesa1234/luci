@@ -348,7 +348,7 @@ const openvpnOptions = [
 			_('3: Allow passwords in env')
 		],
 		label: _('Policy level over usage of external programs and scripts'),
-		default: 2
+		default: '2'
 	},
 	{
 		tab: 'scripts',
