@@ -966,7 +966,7 @@ return view.extend({
 
 		if (Initscript.includes('host_list')) {
 			o = s.taboption('settings', form.DynamicList, 'host_list', _('Host list'),
-				_('IP addresses of the usteer hosts, with or without this one: the messages go to them alone, not to the whole network as a broadcast, and messages from any other address are dropped')+' ('+_('empty means all')+')');
+				_('IP addresses of the usteer hosts, with or without this one. Without it the hosts find each other with a small broadcast and send their messages to each other alone. With it nothing is broadcast, the messages go to these addresses alone and messages from any other address are dropped: set it where not every device on the network is trusted, as the protocol has no authentication')+' ('+_('empty means all')+')');
 			o.optional = true;
 			o.datatype = 'list(ipaddr)';
 		}
