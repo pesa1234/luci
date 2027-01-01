@@ -652,7 +652,10 @@ const openvpnOptions = [
 		type: form.Flag,
 		name: 'route_noexec',
 		label: _('Don\'t add routes automatically'),
-		default: 1
+		defaults: {
+			'1': [ { script_security: /[23]/ } ],
+			'0': []
+		}
 	},
 	{
 		tab: 'networking',
@@ -663,6 +666,7 @@ const openvpnOptions = [
 	},
 	{
 		tab: 'networking',
+		depends: { script_security: /[23]/ },
 		type: form.Flag,
 		name: 'nohostroute',
 		label: _('Do not create host route to peer (optional).'),
@@ -670,6 +674,7 @@ const openvpnOptions = [
 	},
 	{
 		tab: 'networking',
+		depends: { script_security: /[23]/ },
 		type: form.Flag,
 		name: 'ipv6',
 		label: _('Use the IPv6 addresses, routes and DNS servers of the tunnel'),
